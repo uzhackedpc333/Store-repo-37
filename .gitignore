@@ -24,6 +24,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Local AI assistant workspace state (not part of the app)
+.workbuddy-ai/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
