@@ -65,12 +65,12 @@ export const debtEntry = createServerFn({ method: 'POST' }).middleware([requireS
     price: z.number().min(0),
   })).min(1),
 })).handler(async ({ data, context }) => {
-  // store_debt_entry yangi RPC, shuning uchun generated turlarda yo‘q — rpc ni kengaytiramiz.
-  const rpc = context.supabase.rpc as unknown as (
-    fn: string,
-    args: Record<string, unknown>,
-  ) => Promise<{ data: unknown; error: { message: string } | null }>;
-  const { data: result, error } = await rpc('store_debt_entry', { p_data: data });
+  // store_debt_entry yangi RPC, shuning uchun generated turlarda yo‘q — klientni kengaytirib
+  // chaqiramiz. Metodni obyektdan uzib olmaslik kerak: `this.rest` shunda yo‘qoladi.
+  const client = context.supabase as unknown as {
+    rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+  };
+  const { data: result, error } = await client.rpc('store_debt_entry', { p_data: data });
   if (error) throw new Error(error.message);
   return result as { id: string } | null;
 });
