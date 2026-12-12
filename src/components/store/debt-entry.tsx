@@ -37,9 +37,10 @@ export function DebtEntryDialog({ products, customers, onClose }: { products: Pr
   const selectedCustomer = customers.find((customer) => customer.id === customerId) ?? null;
 
   const query = customerQuery.trim().toLowerCase();
-  const matches = (query ? customers.filter((customer) => [customer.name, customer.phone].some((value) => value.toLowerCase().includes(query))) : customers).slice(0, 6);
+  const matches = (query ? customers.filter((customer) => [customer.name, customer.phone].some((value) => value.toLowerCase().includes(query))) : customers).slice(0, 5);
 
-  const total = lines.reduce((sum, line) => sum + (Number(line.quantity) || 0) * (Number(line.price) || 0), 0);
+  const lineTotal = (line: Line) => (Number(line.quantity) || 0) * (Number(line.price) || 0);
+  const total = lines.reduce((sum, line) => sum + lineTotal(line), 0);
 
   function updateLine(id: string, patch: Partial<Line>) {
     setLines((old) => old.map((line) => (line.id === id ? { ...line, ...patch } : line)));
@@ -89,111 +90,108 @@ export function DebtEntryDialog({ products, customers, onClose }: { products: Pr
   }
 
   return (
-    <Modal title="Qarz qo‘shish" open onClose={() => { if (!entry.isPending) onClose(); }}>
+    <Modal title="Qarz qo‘shish" wide open onClose={() => { if (!entry.isPending) onClose(); }}>
       <form className="debt-form" onSubmit={submit}>
         <div className="debt-form-body">
-        <div className="form-grid mb-4">
-          <div className="full">
-            <label>Mijoz</label>
+          <section className="debt-section">
+            <div className="debt-section-head">
+              <span>Mijoz</span>
+              {!selectedCustomer && !creatingCustomer && (
+                <Button type="button" variant="link" size="sm" onClick={() => setCreatingCustomer(true)}><Plus />Yangi mijoz</Button>
+              )}
+            </div>
+
             {selectedCustomer ? (
-              <div className="payment-summary">
-                <span><strong>{selectedCustomer.name}</strong>{selectedCustomer.phone ? ` · ${selectedCustomer.phone}` : ''}{selectedCustomer.debt > 0 ? ` · qoldiq ${money(selectedCustomer.debt)} so‘m` : ''}</span>
-                <Button type="button" variant="ghost" size="sm" onClick={() => setCustomerId('')}>Almashtirish</Button>
+              <div className="debt-customer-card">
+                <span className="debt-avatar">{selectedCustomer.name.slice(0, 1).toUpperCase()}</span>
+                <div className="debt-customer-info">
+                  <strong>{selectedCustomer.name}</strong>
+                  <small>
+                    {selectedCustomer.phone || 'Telefon kiritilmagan'}
+                    {selectedCustomer.debt > 0 ? ` · qoldiq ${money(selectedCustomer.debt)} so‘m` : ''}
+                  </small>
+                </div>
+                <Button type="button" variant="outline" size="sm" onClick={() => setCustomerId('')}>Almashtirish</Button>
               </div>
             ) : creatingCustomer ? (
-              <div className="form-grid">
+              <div className="debt-new-customer">
                 <label>Ism-familiya<input aria-label="Yangi mijoz ismi" value={newName} onChange={(event) => setNewName(event.target.value)} placeholder="Masalan: Ali Valiyev" autoFocus /></label>
                 <label>Telefon<input aria-label="Yangi mijoz telefoni" type="tel" value={newPhone} onChange={(event) => setNewPhone(event.target.value)} placeholder="+998" /></label>
-                <div className="full">
-                  <Button type="button" variant="link" size="sm" onClick={() => { setCreatingCustomer(false); setNewName(''); setNewPhone(''); }}>
-                    <X />Mavjud mijozlardan tanlash
-                  </Button>
-                </div>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setCreatingCustomer(false); setNewName(''); setNewPhone(''); }}>
+                  <X />Mavjudlardan tanlash
+                </Button>
               </div>
             ) : (
               <>
-                <div className="search-field">
+                <div className="search-field debt-search">
                   <Search />
                   <input aria-label="Mijoz qidirish" placeholder="Mijoz ismi yoki telefoni…" value={customerQuery} onChange={(event) => setCustomerQuery(event.target.value)} />
                 </div>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {matches.map((customer) => (
-                    <Button key={customer.id} type="button" variant="outline" size="sm" onClick={() => setCustomerId(customer.id)}>
-                      <UserRound />{customer.name}{customer.phone ? ` · ${customer.phone}` : ''}
-                    </Button>
-                  ))}
-                  {!matches.length && <span className="muted text-xs">Mijoz topilmadi — yangisini qo‘shing.</span>}
-                </div>
-                <Button type="button" variant="link" size="sm" onClick={() => setCreatingCustomer(true)}>
-                  <Plus />Yangi mijoz
-                </Button>
+                {query ? (
+                  <div className="debt-picks">
+                    {matches.map((customer) => (
+                      <Button key={customer.id} type="button" variant="outline" size="sm" onClick={() => setCustomerId(customer.id)}>
+                        <UserRound />{customer.name}{customer.phone ? ` · ${customer.phone}` : ''}
+                      </Button>
+                    ))}
+                    {!matches.length && <p className="debt-hint">Mijoz topilmadi — «Yangi mijoz» tugmasini bosing.</p>}
+                  </div>
+                ) : (
+                  <p className="debt-hint">Mijozni qidiring yoki yuqoridagi «Yangi mijoz» tugmasi bilan qo‘shing.</p>
+                )}
               </>
             )}
-          </div>
-        </div>
+          </section>
 
-        <div className="table-wrap mb-3">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Mahsulot</th>
-                <th className="numeric">Miqdor</th>
-                <th className="numeric">Narx (so‘m)</th>
-                <th className="numeric">Jami</th>
-                <th aria-label="Amal" />
-              </tr>
-            </thead>
-            <tbody>
+          <section className="debt-section">
+            <div className="debt-section-head">
+              <span>Mahsulotlar</span>
+              <Button type="button" variant="link" size="sm" onClick={() => setLines((old) => [...old, emptyLine()])}><Plus />Qator qo‘shish</Button>
+            </div>
+            <div className="debt-line-head" aria-hidden="true">
+              <span>Mahsulot</span><span>Miqdor</span><span>Narx (so‘m)</span><span>Jami</span><span />
+            </div>
+            <div className="debt-lines">
               {lines.map((line) => {
                 const product = line.product_id ? productById.get(line.product_id) : undefined;
+                const overStock = product ? (Number(line.quantity) || 0) > product.stock : false;
                 return (
-                  <tr key={line.id}>
-                    <td>
-                      <select aria-label="Mahsulot" value={line.product_id} onChange={(event) => pickProduct(line.id, event.target.value)}>
-                        <option value="">Mahsulotni tanlang</option>
-                        {available.map((item) => (
-                          <option key={item.id} value={item.id}>{item.name} · {quantity(item.stock)} {item.unit.toLowerCase()}</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="numeric">
+                  <div className="debt-line" key={line.id}>
+                    <select aria-label="Mahsulot" value={line.product_id} onChange={(event) => pickProduct(line.id, event.target.value)}>
+                      <option value="">Mahsulotni tanlang…</option>
+                      {available.map((item) => (
+                        <option key={item.id} value={item.id}>{item.name} · {quantity(item.stock)} {item.unit.toLowerCase()}</option>
+                      ))}
+                    </select>
+                    <div className="debt-qty">
                       <input aria-label="Miqdor" type="number" min="0.001" step="0.001" value={line.quantity} onChange={(event) => updateLine(line.id, { quantity: event.target.value })} />
-                      <div className="muted text-xs">{product ? product.unit.toLowerCase() : '—'}</div>
-                    </td>
-                    <td className="numeric">
-                      <input aria-label="Narx" type="number" min="0" step="0.01" value={line.price} onChange={(event) => updateLine(line.id, { price: event.target.value })} placeholder="0" />
-                    </td>
-                    <td className="numeric">{money((Number(line.quantity) || 0) * (Number(line.price) || 0))}</td>
-                    <td>
-                      <Button type="button" variant="ghost" size="icon" aria-label="Qatorni olib tashlash" title="Olib tashlash" disabled={lines.length === 1} onClick={() => setLines((old) => old.filter((item) => item.id !== line.id))}>
-                        <Trash2 />
-                      </Button>
-                    </td>
-                  </tr>
+                      <span className="debt-unit">{product ? product.unit.toLowerCase() : '—'}</span>
+                    </div>
+                    <input aria-label="Narx" className="debt-price" type="number" min="0" step="0.01" value={line.price} onChange={(event) => updateLine(line.id, { price: event.target.value })} placeholder="0" />
+                    <span className="debt-line-sum">{money(lineTotal(line))}</span>
+                    <Button type="button" variant="ghost" size="icon" aria-label="Qatorni olib tashlash" title="Olib tashlash" disabled={lines.length === 1} onClick={() => setLines((old) => old.filter((item) => item.id !== line.id))}>
+                      <Trash2 />
+                    </Button>
+                    {overStock && <span className="debt-warn">Omborda faqat {quantity(product!.stock)} {product!.unit.toLowerCase()} bor</span>}
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          </section>
 
-        <Button type="button" variant="outline" size="sm" onClick={() => setLines((old) => [...old, emptyLine()])}>
-          <Plus />Mahsulot qo‘shish
-        </Button>
-
-        <div className="form-grid mt-4">
-          <label>To‘lov muddati (ixtiyoriy)<input aria-label="To‘lov muddati" type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></label>
-          <label>Izoh (ixtiyoriy)<textarea aria-label="Izoh" rows={2} maxLength={500} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Masalan: keyingi oy boshida to‘laydi" /></label>
-        </div>
-
+          <div className="debt-meta">
+            <label>To‘lov muddati (ixtiyoriy)<input aria-label="To‘lov muddati" type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></label>
+            <label>Izoh (ixtiyoriy)<input aria-label="Izoh" maxLength={500} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Masalan: keyingi oy boshida to‘laydi" /></label>
+          </div>
         </div>
 
         <div className="dialog-footer">
-          <div className="payment-summary">
+          <div className="debt-total">
             <span>Jami qarz</span>
-            <strong>{money(total)} so‘m</strong>
+            <strong>{money(total)} <small>so‘m</small></strong>
           </div>
-          <p className="form-note mb-3">Mahsulotlar ombordan chiqim qilinadi va mijozga qarz sifatida yoziladi.</p>
           {error && <div className="error-text" role="alert">{error}</div>}
+          <p className="debt-hint">Mahsulotlar ombordan chiqim qilinadi va mijozga qarz sifatida yoziladi.</p>
           <div className="form-actions">
             <Button type="button" variant="outline" onClick={onClose} disabled={entry.isPending}>Bekor qilish</Button>
             <SubmitButton pending={entry.isPending} label="Qarzni saqlash" />
