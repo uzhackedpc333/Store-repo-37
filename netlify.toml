@@ -4,12 +4,11 @@
 
 [build.environment]
   DEPLOY_TARGET = "netlify"
-  # These are PUBLIC values by design (Supabase publishable/anon key + project URL).
-  # VITE_* vars are inlined into the client bundle on purpose, so the secrets scanner
-  # must not treat them as leaked secrets.
-  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_PROJECT_ID,SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,VITE_SUPABASE_PROJECT_ID,VITE_SUPABASE_URL,VITE_SUPABASE_PUBLISHABLE_KEY,VITE_PUBLIC_SITE_URL"
-  # supabase/config.toml only holds the public project ref.
-  SECRETS_SCAN_OMIT_PATHS = "supabase/config.toml"
+
+# NOTE: SECRETS_SCAN_OMIT_KEYS / SECRETS_SCAN_OMIT_PATHS are configured in the
+# Netlify UI (Project configuration > Environment variables), NOT here.
+# Netlify scans every repo file for every environment variable value, so writing
+# the omit list into this file makes the scanner flag the list itself.
 
 [[headers]]
   for = "/assets/*"
