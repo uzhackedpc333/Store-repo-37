@@ -49,6 +49,31 @@ export const changeOwnerPassword = createServerFn({ method: 'POST' }).middleware
   }
   return { ok: true, email };
 });
+// Qarz daftaridan to‘g‘ridan-to‘g‘ri nasiya yozish. `store_action('sale')` katalog
+// narxini ishlatadi, bu funksiya esa har bir qator uchun kelishilgan narxni qabul qiladi.
+// Baza tomoni: sql/debt_entry.sql (public.store_debt_entry).
+export const debtEntry = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({
+  key: z.string().uuid(),
+  customer_id: z.string().uuid().nullish(),
+  customer_name: z.string().trim().max(160).nullish(),
+  customer_phone: z.string().trim().max(40).nullish(),
+  due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(),
+  notes: z.string().trim().max(500).nullish(),
+  items: z.array(z.object({
+    product_id: z.string().uuid(),
+    quantity: z.number().positive(),
+    price: z.number().min(0),
+  })).min(1),
+})).handler(async ({ data, context }) => {
+  // store_debt_entry yangi RPC, shuning uchun generated turlarda yo‘q — rpc ni kengaytiramiz.
+  const rpc = context.supabase.rpc as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const { data: result, error } = await rpc('store_debt_entry', { p_data: data });
+  if (error) throw new Error(error.message);
+  return result as { id: string } | null;
+});
 export const getOwnerProfile = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.from('profiles').select('id, display_name, avatar_path, preferences').eq('id', context.userId).maybeSingle();
   if (error) throw new Error(error.message);
