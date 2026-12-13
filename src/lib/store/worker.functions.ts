@@ -61,10 +61,12 @@ export const createWorker = createServerFn({ method: 'POST' }).middleware([requi
     user_metadata: { display_name: data.display_name ?? '' },
   });
   if (error || !created.user) throw new Error(friendlyAuthError(error?.message ?? 'Ishchi yaratilmadi'));
-  const { error: profileError } = await supabaseAdmin.from('profiles').insert({
+  // Trigger `create_owner_profile` profiles qatorini avtomatik yaratadi —
+  // shuning uchun insert emas, upsert (bo'lmasa yaratadi, bor bo'lsa yangilaydi).
+  const { error: profileError } = await supabaseAdmin.from('profiles').upsert({
     id: created.user.id,
     display_name: data.display_name ?? '',
-  });
+  }, { onConflict: 'id' });
   if (profileError) throw new Error(profileError.message);
   return { id: created.user.id, email };
 });
