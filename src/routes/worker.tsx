@@ -12,11 +12,15 @@ import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/worker")({
   ssr: false,
-  beforeLoad: async ({ location }) => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/" });
-    if (data.user.app_metadata["store_role"] !== "worker") throw redirect({ to: "/dashboard" });
-    return { email: data.user.email ?? "" };
+  beforeLoad: async () => {
+    // getSession (localStorage) — getUser (tarmoq) emas: telefonda refreshda
+    // sessiya hali tiklanmaganda ham foydalanuvchi login'ga tushib qolmaydi.
+    // Rolni baza har bir RPC'da qayta tekshiradi.
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (!user) throw redirect({ to: "/" });
+    if (user.app_metadata["store_role"] !== "worker") throw redirect({ to: "/dashboard" });
+    return { email: user.email ?? "" };
   },
   head: () => pageHead("Buyurtma yig'ish", "Ishchi buyurtma yig'ish sahifasi."),
   loader: async ({ context }) => {
