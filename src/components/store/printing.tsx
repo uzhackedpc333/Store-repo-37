@@ -226,12 +226,6 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
           <label className="checkbox-label"><input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} />Mahsulot rasmi</label>
           <label className="checkbox-label"><input type="checkbox" checked={showPreview} onChange={(e) => setShowPreview(e.target.checked)} />To‘liq preview</label>
         </div>
-        <div className="label-quick full">
-          <Button type="button" variant="outline" size="sm" onClick={() => { setBarcode(false); setBarcodeText(true); }}>Barcode olib tashlash</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setQr(false)}>QR kodni olib tashlash</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => setBarcodeText(false)} disabled={!barcode}>Barcode textini olib tashlash</Button>
-          <Button type="button" variant="outline" size="sm" onClick={() => { setQr(true); setBarcode(true); setBarcodeText(true); }}>Hammasini qaytarish</Button>
-        </div>
       </div>
 
       {first && !showPreview && (
