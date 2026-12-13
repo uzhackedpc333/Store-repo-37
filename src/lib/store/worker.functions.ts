@@ -119,7 +119,7 @@ export const prepareSale = createServerFn({ method: 'POST' }).middleware([requir
   })).min(1),
 })).handler(async ({ data, context }) => {
   const client = context.supabase as unknown as RpcClient;
-  const { data: result, error } = await client.rpc('store_prepare_sale', { p_data: data });
+  const { data: result, error } = await client.rpc('store_prepare_order', { p_data: data });
   if (error) throw new Error(error.message);
   return result as { id: string } | null;
 });
@@ -134,13 +134,13 @@ export const getMyOrders = createServerFn({ method: 'POST' }).middleware([requir
 export const getPendingSales = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await assertOwner(context);
   const client = context.supabase as unknown as RpcClient;
-  const { data, error } = await client.rpc('store_pending_sales');
+  const { data, error } = await client.rpc('store_pending_orders');
   if (error) throw new Error(error.message);
   return (data ?? []) as PendingOrder[];
 });
 
 export const confirmSale = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({
-  sale_id: z.string().uuid(),
+  order_id: z.string().uuid(),
   cash: z.number().min(0),
   card: z.number().min(0),
   customer_name: z.string().trim().max(160).nullish(),
@@ -150,17 +150,17 @@ export const confirmSale = createServerFn({ method: 'POST' }).middleware([requir
 })).handler(async ({ data, context }) => {
   await assertOwner(context);
   const client = context.supabase as unknown as RpcClient;
-  const { data: result, error } = await client.rpc('store_confirm_sale', { p_data: data });
+  const { data: result, error } = await client.rpc('store_confirm_order', { p_data: data });
   if (error) throw new Error(error.message);
   return result as { id: string } | null;
 });
 
 export const cancelOrder = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({
-  sale_id: z.string().uuid(),
+  order_id: z.string().uuid(),
 })).handler(async ({ data, context }) => {
   await assertOwner(context);
   const client = context.supabase as unknown as RpcClient;
-  const { data: result, error } = await client.rpc('store_cancel_order', { p_sale_id: data.sale_id });
+  const { data: result, error } = await client.rpc('store_cancel_order', { p_order_id: data.order_id });
   if (error) throw new Error(error.message);
   return result as { id: string } | null;
 });

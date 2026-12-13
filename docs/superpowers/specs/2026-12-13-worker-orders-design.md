@@ -45,8 +45,11 @@ Bu Supabase Auth'ni buzmaydi — auth faqat email+parol qabul qiladi, username s
 
 ### 3.3 Ma'lumot modeli
 
-- **Pending buyurtma** = `sales` qatori `status='pending'`, `customer_id` mumkin (`NULL` — faqat kod bilan), `cash/card/debt=0` (hali pul yozilmagan), `items` = `sale_items` qatorlari, `actor_id` = ishchi `auth.uid()`, `idempotency_key` = mijoz tomonidan har bir "Tamomlash" uchun bitta UUID (ikki marta bosilsa ikkita buyurtma chiqmaydi).
-- **Bekor qilish** = pending `sales` qatori `status='cancelled'` ga o'tkaziladi (DELETE qilinmaydi — audit iz qoladi). Omborga tegilmaydi.
+> **2026-12-13 tuzatish:** `sales` jadvalidagi check constraintlar (`sales_status_check`: faqat `completed/refunded`; `sales_check`: `cash+card+debt=total`) pending yozuvni rad qiladi — shuning uchun alohida jadval modeli tanlandi.
+
+- **Pending buyurtma** = `pending_orders` qatori (`id`, `receipt` `PO-…`, `customer_id` nullable, `customer_name/phone`, `total`, `cost`, `status` ∈ `pending/cancelled/completed`, `worker_id` = ishchi `auth.uid()`, `sale_id` nullable, `idempotency_key` UNIQUE = mijoz tomonidan har bir "Tamomlash" uchun bitta UUID (ikki marta bosilsa ikkita buyurtma chiqmaydi), `created_at`, `completed_at`) + `pending_items` qatorlari (snapshot: name/unit/quantity/price/cost). Narx/tannarx katalogdan snapshot olinadi; omborga tegilmaydi.
+- **Bekor qilish** = `pending_orders.status='cancelled'` (DELETE qilinmaydi — audit iz qoladi). Omborga tegilmaydi.
+- **Tasdiqlash** = bitta tranzaksiyada `sales` (`status='completed'`, `cash/card/debt`, check: `cash+card+debt=total`) + `sale_items` + ombor `stock-qty` + `inventory_movements` + `cash_transactions` + (qarz bo'lsa) `debt_records`, keyin `pending_orders.status='completed'`, `sale_id` bog'lanadi.
 
 ### 3.4 SQL funksiyalar (`sql/worker_orders.sql`)
 
@@ -55,18 +58,18 @@ Yangi fayl (xuddi `sql/debt_entry.sql` namunasi bilan). Har biri `SECURITY DEFIN
 | Funksiya | Argument | Kim chaqiradi | Vazifasi |
 |---|---|---|---|
 | `public.worker_products()` | — | worker | Ishchiga mahsulotlar ro'yxati: `id, name, sku, barcode, qr_id, selling_price, stock, unit` (arxivlanmagan, `LIMIT 500`). Pul/tannarx berilmaydi. |
-| `public.store_prepare_sale(p_data jsonb)` | `{key, customer_name?, customer_phone?, items:[{product_id, quantity, price}]}` | worker | Pending sotuv yaratadi: mahsulotlarni `id` tartibida `FOR UPDATE` qulflaydi, `selling_price` snapshot (katalog narxi, mijoz narxi qabul qilinmaydi), tannarx, `total/cost` hisoblaydi. **Omborga tegmaydi.** `customer_name` berilsa mijoz yoziladi (`customer_id`), bo'sh bo'lsa `NULL` (keyin "Sotildi"da admin kiritishi mumkin). Qaytiradi: `sales` qatori (`status='pending'`). Idempotent: `key` bo'yicha takrorlanmaydi. |
-| `public.store_confirm_sale(p_data jsonb)` | `{sale_id, method, cash, card, customer_name?, customer_phone?, due_date?}` | superadmin (`assert_store_owner()`) | Pendingni yakunlaydi: ombor harakati (`stock -= qty`, `inventory_movements`, reason: `Ishchi buyurtmasi`), `sales.status='completed'`, pul (`cash/card`) — summa `total` bilan teng bo'lmasa `debt` qoldig'i; qarz bo'lsa mijoz (id yo'q bo'lsa name/phone bilan) + `debt_records`. `cash_transactions` yozuvlari, `audit_logs`. |
-| `public.store_cancel_order(p_sale_id uuid)` | — | superadmin | Pendingni o'chiradi (items + sales). Faqat `status='pending'` bo'lsa. |
+| `public.store_prepare_order(p_data jsonb)` | `{key, customer_name?, customer_phone?, items:[{product_id, quantity}]}` | worker | Pending buyurtma yaratadi (`pending_orders` + `pending_items`): mahsulotlarni `id` tartibida `FOR UPDATE` qulflaydi, `selling_price/purhase_price` snapshot (katalogdan), `total/cost` hisoblaydi. **Omborga tegmaydi.** `customer_name` berilsa mijoz yoziladi (`customer_id`), bo'sh bo'lsa `NULL`. Idempotent: `key` bo'yicha takrorlanmaydi. |
+| `public.store_confirm_order(p_data jsonb)` | `{order_id, cash, card, customer_name?, customer_phone?, due_date?}` | superadmin (`assert_store_owner()`) | Buyurtmani tasdiqlaydi: bitta tranzaksiyada `sales` (`completed`, `cash/card/debt`) + `sale_items` + ombor (`stock -= qty`, `inventory_movements`, reason: `Ishchi buyurtmasi`) + `cash_transactions` + (qarz bo'lsa) `debt_records`; `pending_orders.status='completed'`, `sale_id` bog'lanadi. |
+| `public.store_cancel_order(p_order_id uuid)` | — | superadmin | Buyurtmani bekor qiladi (`status='cancelled'`). Faqat `status='pending'` bo'lsa. |
 | `public.store_worker_orders(p_actor_id uuid)` | — | worker (faqat o'zi) | Ishchining yuborganlari, yangi avval: chek, holat, jami, buyurtma vaqti. |
 
-Tekshiruvlar (`store_prepare_sale`): `key` majburiy, `items` — kamida bitta, `quantity > 0`, `price >= 0`, mahsulot mavjud va arxivlanmagan, `quantity <= stock` (zaxira tekshiruvi rasmiy tushishdan oldin hem — foydalanuvchiga darhol xato chiqishi uchun), takroriy kalit (idempotency).
+Tekshiruvlar (`store_prepare_order`): `key` majburiy, `items` — kamida bitta, `quantity > 0`, mahsulot mavjud va arxivlanmagan, `quantity <= stock` (zaxira tekshiruvi foydalanuvchiga darhol xato chiqishi uchun), takroriy kalit (idempotency).
 
-`store_confirm_sale` tekshiruvlari: sotuv mavjud va `status='pending'`, to'lov summasi (`cash+card`) `total`dan katta bo'lmasligi, qarz chiqsa — `customer_name` bo'lishi kerak.
+`store_confirm_order` tekshiruvlari: buyurtma mavjud va `status='pending'`, to'lov summasi (`cash+card`) `total`dan katta bo'lmasligi, qarz chiqsa — `customer_id` yoki `customer_name` bo'lishi kerak.
 
-### 3.5 `store_report` filtri
+### 3.5 `store_report` — tegilmaydi
 
-O'zgarish: `store_report` ning har bir agregati `status NOT IN ('pending','cancelled')` filtr qo'yilishi. Amalda: barcha `sales`ga tegishli `SUM/COUNT`larga `AND status NOT IN ('pending','cancelled')` qo'shiladi; `sale_items` joinlariga ham (`s.status NOT IN (...)`). Funksiya `CREATE OR REPLACE` bilan qo'llanadi, boshqa funksiyalarga tegilmaydi. Qaytarilish uchun faylda to'liq matni saqlanadi.
+Pending alohida jadvalda bo'lgani uchun hisobotga avtomatik kirmaydi. `store_report` o'zgartirilmaydi.
 
 ### 3.6 Server funksiyalar (`src/lib/store/worker.functions.ts`)
 

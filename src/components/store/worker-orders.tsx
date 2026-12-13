@@ -40,7 +40,7 @@ export function WorkerOrdersPage() {
     const debt = target.total - cash - card;
     try {
       await confirm.mutateAsync({
-        sale_id: target.id,
+        order_id: target.id,
         cash, card,
         customer_name: textValue(f, 'customer_name') || (target.customer ?? null),
         customer_phone: textValue(f, 'customer_phone') || (target.phone ?? null),
@@ -53,7 +53,7 @@ export function WorkerOrdersPage() {
 
   async function doCancel(o: PendingOrder) {
     if (!window.confirm(`${o.receipt} buyurtmasini bekor qilasizmi? Omborga tegilmaydi, yozuv tarixda qoladi.`)) return;
-    await cancel.mutateAsync({ sale_id: o.id });
+    await cancel.mutateAsync({ order_id: o.id });
   }
 
   return (
