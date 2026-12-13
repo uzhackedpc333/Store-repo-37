@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard, ShoppingCart, Receipt, HandCoins, Package, Warehouse, ScanLine,
-  Truck, Wallet, FileBarChart2, Bell, Shield, Settings, LogOut, Menu, Search, Store, ClipboardList,
+  Truck, Wallet, FileBarChart2, Bell, Shield, Settings, LogOut, Menu, Search, Store, ClipboardList, UserPlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/store/brand";
 import { Modal } from "@/components/store/common";
+import { CreateWorkerModal } from "@/components/store/worker-form";
 import { supabase } from "@/integrations/supabase/client";
 import { ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
 import { money, quantity } from "@/lib/store/domain";
@@ -64,6 +65,7 @@ function Layout() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [workerAddOpen, setWorkerAddOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { data: store } = useQuery(storeQuery());
   const { data: profile } = useQuery(ownerProfileQuery());
@@ -119,6 +121,9 @@ function Layout() {
               <Icon />{t(label)}
             </Link>
           ))}
+          <button type="button" className="nav-item" onClick={() => { setWorkerAddOpen(true); setOpen(false); }}>
+            <UserPlus />{t("Ishchi qo‘shish")}
+          </button>
           <div className="nav-divider" />
           <div className="nav-label">{t("BOSHQARUV")}</div>
           {secondaryNav.map(({ to, label, icon: Icon }) => (
@@ -202,6 +207,7 @@ function Layout() {
           ))}
         </div>
       </Modal>
+      {workerAddOpen && <CreateWorkerModal onClose={() => setWorkerAddOpen(false)} />}
     </div>
   );
 }

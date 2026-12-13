@@ -11,6 +11,7 @@ import type { WorkerInfo } from '@/lib/store/types';
 import { changeOwnerPassword } from '@/lib/store/store.functions';
 import { supabase } from '@/integrations/supabase/client';
 import { Modal, PageHeading, SubmitButton, numberValue, textValue } from './common';
+import { CreateWorkerModal } from './worker-form';
 
 export function SettingsPage({ email }: { email: string }) {
   const { data } = useSuspenseQuery(storeQuery());
@@ -87,19 +88,6 @@ export function SettingsPage({ email }: { email: string }) {
         sound_on_scan: f.get('sound_on_scan') === 'on',
       },
     });
-  }
-
-  async function submitCreateWorker(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const password = textValue(f, 'password');
-    if (password.length < 4) { toast.error('Parol kamida 4 ta belgidan iborat bo‘lishi kerak'); return; }
-    if (password !== textValue(f, 'confirm')) { toast.error('Parollar bir xil emas'); return; }
-    try {
-      await createWorker.mutateAsync({ login: textValue(f, 'login'), password, display_name: textValue(f, 'display_name') || null });
-      setWorkerCreateOpen(false);
-      e.currentTarget.reset();
-    } catch {}
   }
 
   async function submitUpdateWorker(e: FormEvent<HTMLFormElement>) {
@@ -320,33 +308,7 @@ export function SettingsPage({ email }: { email: string }) {
         </div>
       </div>
 
-      {workerCreateOpen && (
-        <Modal title="Yangi ishchi" open onClose={() => setWorkerCreateOpen(false)}>
-          <form onSubmit={submitCreateWorker}>
-            <div className="form-grid">
-              <label className="full">Login (username yoki email)
-                <input name="login" placeholder="ishchi1 yoki u@gmail.com" autoComplete="off" required />
-              </label>
-              <label className="full">Parol
-                <div className="password-input">
-                  <input name="password" type={workerShowPw ? 'text' : 'password'} autoComplete="new-password" minLength={4} required />
-                  <Button type="button" variant="ghost" size="icon" aria-label={workerShowPw ? 'Parolni yashirish' : 'Parolni ko‘rsatish'} onClick={() => setWorkerShowPw(!workerShowPw)}>{workerShowPw ? <EyeOff /> : <Eye />}</Button>
-                </div>
-              </label>
-              <label className="full">Parolni takrorlang
-                <input name="confirm" type="password" autoComplete="new-password" minLength={4} required />
-              </label>
-              <label className="full">Ism-familiya (ixtiyoriy)
-                <input name="display_name" placeholder="Masalan: Ali Valiyev" />
-              </label>
-            </div>
-            <div className="form-actions">
-              <Button type="button" variant="outline" onClick={() => setWorkerCreateOpen(false)} disabled={createWorker.isPending}>Bekor qilish</Button>
-              <SubmitButton pending={createWorker.isPending} label="Yaratish" />
-            </div>
-          </form>
-        </Modal>
-      )}
+      {workerCreateOpen && <CreateWorkerModal onClose={() => setWorkerCreateOpen(false)} />}
 
       {editingWorker && (
         <Modal title="Ishchini tahrirlash" open onClose={() => setEditingWorker(null)}>
