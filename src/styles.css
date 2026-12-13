@@ -248,3 +248,7 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .worker-cart-sum{min-width:0;flex:1;text-align:right}
   .worker-topbar{padding:10px 14px}
 }
+
+/* Tepadagi "Yangi buyurtma" ham pastdagidek to'liq kenglikda bo'lsin */
+.worker-page .heading-actions{width:100%}
+.worker-page .heading-actions .worker-add-btn{flex:1;width:100%;justify-content:center}
