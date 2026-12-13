@@ -3,10 +3,11 @@ import { applyAppearance, clampFontScale, DEFAULT_FONT_SCALE, FONT_SCALES, MAX_F
 import { LANGUAGES, setLanguage, useLanguage, useT } from '@/lib/store/i18n';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Languages } from 'lucide-react';
+import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Languages, Users, Pencil, Trash2, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { ownerProfileQuery, storeQuery, useStoreAction, useUpdateOwnerProfile } from '@/lib/store/queries';
+import { ownerProfileQuery, storeQuery, useCreateWorker, useDeleteWorker, useStoreAction, useUpdateWorker, useUpdateOwnerProfile, workersQuery } from '@/lib/store/queries';
+import type { WorkerInfo } from '@/lib/store/types';
 import { changeOwnerPassword } from '@/lib/store/store.functions';
 import { supabase } from '@/integrations/supabase/client';
 import { Modal, PageHeading, SubmitButton, numberValue, textValue } from './common';
@@ -14,11 +15,18 @@ import { Modal, PageHeading, SubmitButton, numberValue, textValue } from './comm
 export function SettingsPage({ email }: { email: string }) {
   const { data } = useSuspenseQuery(storeQuery());
   const { data: profile } = useSuspenseQuery(ownerProfileQuery());
+  const { data: workers } = useSuspenseQuery(workersQuery());
   const action = useStoreAction();
   const saveProfile = useUpdateOwnerProfile();
+  const createWorker = useCreateWorker();
+  const updateWorker = useUpdateWorker();
+  const deleteWorker = useDeleteWorker();
   const updatePassword = useServerFn(changeOwnerPassword);
   const [newCategory, setNewCategory] = useState('');
   const [pwPending, setPwPending] = useState(false);
+  const [workerCreateOpen, setWorkerCreateOpen] = useState(false);
+  const [editingWorker, setEditingWorker] = useState<WorkerInfo | null>(null);
+  const [workerShowPw, setWorkerShowPw] = useState(false);
 
   const s = data.settings;
   const [theme, setTheme] = useState<ThemeMode>('dark');
@@ -79,6 +87,41 @@ export function SettingsPage({ email }: { email: string }) {
         sound_on_scan: f.get('sound_on_scan') === 'on',
       },
     });
+  }
+
+  async function submitCreateWorker(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const password = textValue(f, 'password');
+    if (password.length < 4) { toast.error('Parol kamida 4 ta belgidan iborat bo‘lishi kerak'); return; }
+    if (password !== textValue(f, 'confirm')) { toast.error('Parollar bir xil emas'); return; }
+    try {
+      await createWorker.mutateAsync({ login: textValue(f, 'login'), password, display_name: textValue(f, 'display_name') || null });
+      setWorkerCreateOpen(false);
+      e.currentTarget.reset();
+    } catch {}
+  }
+
+  async function submitUpdateWorker(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editingWorker) return;
+    const f = new FormData(e.currentTarget);
+    const password = textValue(f, 'password');
+    if (password && password.length < 4) { toast.error('Parol kamida 4 ta belgidan iborat bo‘lishi kerak'); return; }
+    try {
+      await updateWorker.mutateAsync({
+        id: editingWorker.id,
+        login: textValue(f, 'login') || null,
+        password: password || null,
+        display_name: textValue(f, 'display_name'),
+      });
+      setEditingWorker(null);
+    } catch {}
+  }
+
+  async function removeWorker(w: WorkerInfo) {
+    if (!window.confirm(`${w.display_name || w.email} ishchisini o‘chirasizmi? Bu akkaunt bilan kirish yopiladi.`)) return;
+    await deleteWorker.mutateAsync({ id: w.id });
   }
 
   async function submitPassword(e: FormEvent<HTMLFormElement>) {
@@ -228,6 +271,38 @@ export function SettingsPage({ email }: { email: string }) {
 
           <section className="panel panel-body">
             <div className="section-top">
+              <h2 className="flex items-center gap-2"><Users size={15} /> Ishchilar</h2>
+              <small>{workers.length} ta akkaunt</small>
+            </div>
+            <p className="form-note mb-3">Ishchi faqat buyurtma yig‘ish sahifasini ko‘radi. Login — username (masalan <span className="mono">ishchi1</span>) yoki to‘liq email. Parolni admin belgilaydi.</p>
+            {workers.length ? (
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead><tr><th>Ism-familiya</th><th>Login</th><th className="numeric">Amallar</th></tr></thead>
+                  <tbody>
+                    {workers.map((w) => (
+                      <tr key={w.id}>
+                        <td><strong>{w.display_name || '—'}</strong></td>
+                        <td className="mono muted">{w.email}</td>
+                        <td className="numeric">
+                          <div className="row-actions">
+                            <Button variant="ghost" size="icon" title="Tahrirlash" aria-label={`${w.email}ni tahrirlash`} onClick={() => setEditingWorker(w)}><Pencil /></Button>
+                            <Button variant="ghost" size="icon" title="O‘chirish" aria-label={`${w.email}ni o‘chirish`} disabled={deleteWorker.isPending} onClick={() => removeWorker(w)}><Trash2 /></Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : <p className="form-note">Hali ishchilar yo‘q.</p>}
+            <div className="form-actions">
+              <Button type="button" onClick={() => setWorkerCreateOpen(true)}><Plus /> Ishchi qo‘shish</Button>
+            </div>
+          </section>
+
+          <section className="panel panel-body">
+            <div className="section-top">
               <h2 className="flex items-center gap-2"><LockKeyhole size={15} /> Parolni o‘zgartirish</h2>
               <small>Kamida 4 ta belgi</small>
             </div>
@@ -244,6 +319,56 @@ export function SettingsPage({ email }: { email: string }) {
           </section>
         </div>
       </div>
+
+      {workerCreateOpen && (
+        <Modal title="Yangi ishchi" open onClose={() => setWorkerCreateOpen(false)}>
+          <form onSubmit={submitCreateWorker}>
+            <div className="form-grid">
+              <label className="full">Login (username yoki email)
+                <input name="login" placeholder="ishchi1 yoki u@gmail.com" autoComplete="off" required />
+              </label>
+              <label className="full">Parol
+                <div className="password-input">
+                  <input name="password" type={workerShowPw ? 'text' : 'password'} autoComplete="new-password" minLength={4} required />
+                  <Button type="button" variant="ghost" size="icon" aria-label={workerShowPw ? 'Parolni yashirish' : 'Parolni ko‘rsatish'} onClick={() => setWorkerShowPw(!workerShowPw)}>{workerShowPw ? <EyeOff /> : <Eye />}</Button>
+                </div>
+              </label>
+              <label className="full">Parolni takrorlang
+                <input name="confirm" type="password" autoComplete="new-password" minLength={4} required />
+              </label>
+              <label className="full">Ism-familiya (ixtiyoriy)
+                <input name="display_name" placeholder="Masalan: Ali Valiyev" />
+              </label>
+            </div>
+            <div className="form-actions">
+              <Button type="button" variant="outline" onClick={() => setWorkerCreateOpen(false)} disabled={createWorker.isPending}>Bekor qilish</Button>
+              <SubmitButton pending={createWorker.isPending} label="Yaratish" />
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {editingWorker && (
+        <Modal title="Ishchini tahrirlash" open onClose={() => setEditingWorker(null)}>
+          <form onSubmit={submitUpdateWorker}>
+            <div className="form-grid">
+              <label className="full">Login (username yoki email)
+                <input name="login" defaultValue={editingWorker.email} autoComplete="off" required />
+              </label>
+              <label className="full">Yangi parol (bo‘sh qolsa o‘zgarmaydi)
+                <input name="password" type="password" autoComplete="new-password" minLength={4} />
+              </label>
+              <label className="full">Ism-familiya
+                <input name="display_name" defaultValue={editingWorker.display_name} />
+              </label>
+            </div>
+            <div className="form-actions">
+              <Button type="button" variant="outline" onClick={() => setEditingWorker(null)} disabled={updateWorker.isPending}>Bekor qilish</Button>
+              <SubmitButton pending={updateWorker.isPending} label="Saqlash" />
+            </div>
+          </form>
+        </Modal>
+      )}
     </>
   );
 }
