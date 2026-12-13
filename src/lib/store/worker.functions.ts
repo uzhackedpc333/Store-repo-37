@@ -178,3 +178,14 @@ export const deleteProduct = createServerFn({ method: 'POST' }).middleware([requ
   if (error) throw new Error(error.message);
   return result as { id: string } | null;
 });
+
+// Bir nechta mahsulotni bitta tranzaksiyada o'chirish (store_delete_products).
+export const deleteProducts = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({
+  product_ids: z.array(z.string().uuid()).min(1),
+})).handler(async ({ data, context }) => {
+  await assertOwner(context);
+  const client = context.supabase as unknown as RpcClient;
+  const { data: result, error } = await client.rpc('store_delete_products', { p_ids: data.product_ids });
+  if (error) throw new Error(error.message);
+  return result as { deleted: number } | null;
+});

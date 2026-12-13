@@ -310,3 +310,33 @@ END $$;
 
 REVOKE EXECUTE ON FUNCTION public.store_delete_product(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.store_delete_product(uuid) TO authenticated;
+
+-- Bir nechta mahsulotni bitta tranzaksiyada doimiy o'chirish.
+CREATE OR REPLACE FUNCTION public.store_delete_products(p_ids uuid[]) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  pid uuid;
+  pr products%rowtype;
+  deleted int := 0;
+BEGIN
+  PERFORM public.assert_store_owner();
+  IF p_ids IS NULL OR array_length(p_ids, 1) IS NULL THEN
+    RAISE EXCEPTION 'O‘chirish uchun mahsulot tanlanmagan';
+  END IF;
+  FOR pid IN SELECT DISTINCT unnest(p_ids) LOOP
+    SELECT * INTO STRICT pr FROM products WHERE id = pid FOR UPDATE;
+    DELETE FROM sale_items WHERE product_id = pid;
+    DELETE FROM purchase_items WHERE product_id = pid;
+    DELETE FROM inventory_movements WHERE product_id = pid;
+    DELETE FROM notifications WHERE product_id = pid;
+    DELETE FROM pending_items WHERE product_id = pid;
+    DELETE FROM products WHERE id = pid;
+    INSERT INTO audit_logs(action, entity_id, actor_id, before_data)
+    VALUES ('delete_product', pid, auth.uid(), to_jsonb(pr));
+    deleted := deleted + 1;
+  END LOOP;
+  RETURN jsonb_build_object('deleted', deleted);
+END $$;
+
+REVOKE EXECUTE ON FUNCTION public.store_delete_products(uuid[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.store_delete_products(uuid[]) TO authenticated;

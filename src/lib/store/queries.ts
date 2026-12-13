@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getOwnerProfile, getStore, storeAction, debtEntry, updateOwnerProfile } from './store.functions';
-import { cancelOrder, confirmSale, createWorker, deleteProduct, deleteWorker, getMyOrders, getPendingSales, getWorkerProducts, listWorkers, prepareSale, updateWorker } from './worker.functions';
+import { cancelOrder, confirmSale, createWorker, deleteProduct, deleteProducts, deleteWorker, getMyOrders, getPendingSales, getWorkerProducts, listWorkers, prepareSale, updateWorker } from './worker.functions';
 import { localDate } from './domain';
 import type { StoreData } from './types';
 export const storeQuery = (date = localDate(), days = 7) => queryOptions({ queryKey: ['store', date, days], queryFn: async () => (await getStore({ data: { date, days } })) as unknown as StoreData, staleTime: 30_000 });
@@ -20,3 +20,4 @@ export function useCreateWorker() { const client = useQueryClient(); return useM
 export function useUpdateWorker() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof updateWorker>[0]['data']) => updateWorker({ data }), onSuccess: () => { client.invalidateQueries({ queryKey: ['workers'] }); toast.success('Ishchi yangilandi'); }, onError: (error) => toast.error(error.message) }); }
 export function useDeleteWorker() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof deleteWorker>[0]['data']) => deleteWorker({ data }), onSuccess: () => { client.invalidateQueries({ queryKey: ['workers'] }); toast.success('Ishchi o‘chirildi'); }, onError: (error) => toast.error(error.message) }); }
 export function useDeleteProduct() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof deleteProduct>[0]['data']) => deleteProduct({ data }), onSuccess: () => { client.invalidateQueries({ queryKey: ['store'] }); client.invalidateQueries({ queryKey: ['worker-products'] }); toast.success('Mahsulot o‘chirildi'); }, onError: (error) => toast.error(error.message) }); }
+export function useDeleteProducts() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof deleteProducts>[0]['data']) => deleteProducts({ data }), onSuccess: (result) => { client.invalidateQueries({ queryKey: ['store'] }); client.invalidateQueries({ queryKey: ['worker-products'] }); toast.success(`${result?.deleted ?? ''} ta mahsulot o‘chirildi`); }, onError: (error) => toast.error(error.message) }); }
