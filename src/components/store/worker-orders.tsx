@@ -59,42 +59,47 @@ export function WorkerOrdersPage() {
   return (
     <>
       <PageHeading title="Yangi buyurtmalar" subtitle="Ishchilar yuborgan buyurtmalar. “Sotildi” bosilsa mahsulot ombordan tushadi va pul yoziladi." />
-      <section className="panel">
-        {orders.length ? (
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr><th>Chek</th><th>Mijoz</th><th>Ishchi</th><th>Mahsulotlar</th><th>Sana</th><th className="numeric">Jami</th><th className="numeric">Amallar</th></tr>
-              </thead>
-              <tbody>
-                {orders.map((o) => (
-                  <tr key={o.id}>
-                    <td className="mono">{o.receipt}</td>
-                    <td>
-                      {o.customer || <span className="muted">Ismsiz mijoz</span>}
-                      {o.phone && <div className="muted text-xs">{o.phone}</div>}
-                    </td>
-                    <td>{o.worker_name || <span className="muted">—</span>}</td>
-                    <td className="debt-items">
-                      {o.items.map((i, idx) => (
-                        <div key={idx}><strong>{i.name}</strong><span className="muted"> · {quantity(i.quantity)} {i.unit.toLowerCase()} × {money(i.price)} = {money(i.quantity * i.price)}</span></div>
-                      ))}
-                    </td>
-                    <td className="muted">{dateTime(o.created_at)}</td>
-                    <td className="numeric">{money(o.total)} <span className="muted">so‘m</span></td>
-                    <td>
-                      <div className="row-actions">
-                        <Button size="sm" onClick={() => openConfirm(o)} disabled={confirm.isPending || cancel.isPending}><CircleCheck />Sotildi</Button>
-                        <Button size="sm" variant="outline" onClick={() => doCancel(o)} disabled={confirm.isPending || cancel.isPending}><X />Bekor qilish</Button>
-                      </div>
-                    </td>
-                  </tr>
+      {orders.length ? (
+        <div className="wo-list">
+          {orders.map((o) => (
+            <article key={o.id} className="panel wo-card">
+              <div className="wo-card-head">
+                <div>
+                  <strong className="mono">{o.receipt}</strong>
+                  <div className="muted text-xs mt-1">
+                    {o.customer || 'Ismsiz mijoz'}{o.phone ? ` · ${o.phone}` : ''} · {dateTime(o.created_at)}
+                  </div>
+                </div>
+                <div className="wo-card-total">
+                  <span className="muted text-xs">Jami</span>
+                  <strong>{money(o.total)} so‘m</strong>
+                </div>
+              </div>
+
+              <div className="wo-card-items">
+                {o.items.map((i, idx) => (
+                  <div key={idx} className="wo-item">
+                    <span><strong>{i.name}</strong> <span className="muted">· {quantity(i.quantity)} {i.unit.toLowerCase()}</span></span>
+                    <span className="muted">{money(i.price)} × {quantity(i.quantity)} = <strong style={{ color: 'var(--foreground)' }}>{money(i.quantity * i.price)}</strong></span>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        ) : <Empty title="Kutilayotgan buyurtmalar yo‘q" text="Ishchilar buyurtma yuborishi bilan shu yerda chiqadi." />}
-      </section>
+              </div>
+
+              <div className="wo-card-foot">
+                <span className="muted text-xs">Ishchi: {o.worker_name || '—'}</span>
+                <span className="badge debt">Kutilmoqda</span>
+              </div>
+
+              <div className="wo-card-actions">
+                <Button onClick={() => openConfirm(o)} disabled={confirm.isPending || cancel.isPending}><CircleCheck />Sotildi</Button>
+                <Button variant="outline" onClick={() => doCancel(o)} disabled={confirm.isPending || cancel.isPending}><X />Bekor qilish</Button>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <section className="panel"><Empty title="Kutilayotgan buyurtmalar yo‘q" text="Ishchilar buyurtma yuborishi bilan shu yerda chiqadi." /></section>
+      )}
 
       {target && (
         <Modal title={`“Sotildi” — ${target.receipt}`} open onClose={() => { if (!confirm.isPending) setTarget(null); }}>
