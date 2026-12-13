@@ -25,6 +25,8 @@ import { Route as AuthenticatedScannerRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedWarehouseRouteImport } from './routes/_authenticated/warehouse'
+import { Route as AuthenticatedWorkerRouteImport } from './routes/_authenticated/worker'
+import { Route as AuthenticatedWorkerOrdersRouteImport } from './routes/_authenticated/worker-orders'
 import { Route as PCodeRouteImport } from './routes/p.$code'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +109,17 @@ const AuthenticatedWarehouseRoute = AuthenticatedWarehouseRouteImport.update({
   path: '/warehouse',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedWorkerRoute = AuthenticatedWorkerRouteImport.update({
+  id: '/worker',
+  path: '/worker',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedWorkerOrdersRoute =
+  AuthenticatedWorkerOrdersRouteImport.update({
+    id: '/worker-orders',
+    path: '/worker-orders',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const PCodeRoute = PCodeRouteImport.update({
   id: '/p/$code',
   path: '/p/$code',
@@ -129,6 +142,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
   '/warehouse': typeof AuthenticatedWarehouseRoute
+  '/worker': typeof AuthenticatedWorkerRoute
+  '/worker-orders': typeof AuthenticatedWorkerOrdersRoute
   '/p/$code': typeof PCodeRoute
 }
 export interface FileRoutesByTo {
@@ -147,6 +162,8 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
   '/warehouse': typeof AuthenticatedWarehouseRoute
+  '/worker': typeof AuthenticatedWorkerRoute
+  '/worker-orders': typeof AuthenticatedWorkerOrdersRoute
   '/p/$code': typeof PCodeRoute
 }
 export interface FileRoutesById {
@@ -167,6 +184,8 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRoute
   '/_authenticated/warehouse': typeof AuthenticatedWarehouseRoute
+  '/_authenticated/worker': typeof AuthenticatedWorkerRoute
+  '/_authenticated/worker-orders': typeof AuthenticatedWorkerOrdersRoute
   '/p/$code': typeof PCodeRoute
 }
 export interface FileRouteTypes {
@@ -187,6 +206,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/suppliers'
     | '/warehouse'
+    | '/worker'
+    | '/worker-orders'
     | '/p/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -205,6 +226,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/suppliers'
     | '/warehouse'
+    | '/worker'
+    | '/worker-orders'
     | '/p/$code'
   id:
     | '__root__'
@@ -224,6 +247,8 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/suppliers'
     | '/_authenticated/warehouse'
+    | '/_authenticated/worker'
+    | '/_authenticated/worker-orders'
     | '/p/$code'
   fileRoutesById: FileRoutesById
 }
@@ -348,6 +373,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWarehouseRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/worker': {
+      id: '/_authenticated/worker'
+      path: '/worker'
+      fullPath: '/worker'
+      preLoaderRoute: typeof AuthenticatedWorkerRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/worker-orders': {
+      id: '/_authenticated/worker-orders'
+      path: '/worker-orders'
+      fullPath: '/worker-orders'
+      preLoaderRoute: typeof AuthenticatedWorkerOrdersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/p/$code': {
       id: '/p/$code'
       path: '/p/$code'
@@ -372,6 +411,8 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRoute
   AuthenticatedWarehouseRoute: typeof AuthenticatedWarehouseRoute
+  AuthenticatedWorkerRoute: typeof AuthenticatedWorkerRoute
+  AuthenticatedWorkerOrdersRoute: typeof AuthenticatedWorkerOrdersRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -388,6 +429,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRoute,
   AuthenticatedWarehouseRoute: AuthenticatedWarehouseRoute,
+  AuthenticatedWorkerRoute: AuthenticatedWorkerRoute,
+  AuthenticatedWorkerOrdersRoute: AuthenticatedWorkerOrdersRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

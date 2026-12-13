@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard, ShoppingCart, Receipt, HandCoins, Package, Warehouse, ScanLine,
-  Truck, Wallet, FileBarChart2, Bell, Shield, Settings, LogOut, Menu, Search, Store,
+  Truck, Wallet, FileBarChart2, Bell, Shield, Settings, LogOut, Menu, Search, Store, ClipboardList,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/store/brand";
 import { Modal } from "@/components/store/common";
 import { supabase } from "@/integrations/supabase/client";
-import { ownerProfileQuery, storeQuery } from "@/lib/store/queries";
+import { ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
 import { money, quantity } from "@/lib/store/domain";
 import { useT } from "@/lib/store/i18n";
 
@@ -29,6 +29,7 @@ const secondaryNav = [
   { to: "/reports", label: "Hisobotlar", icon: FileBarChart2 },
   { to: "/notifications", label: "Bildirishnomalar", icon: Bell },
   { to: "/audit", label: "Audit jurnali", icon: Shield },
+  { to: "/worker-orders", label: "Yangi buyurtmalar", icon: ClipboardList },
   { to: "/settings", label: "Sozlamalar", icon: Settings },
 ] as const;
 
@@ -42,11 +43,15 @@ const mobileNav = [
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     // Local session read keeps navigation instant; the database re-checks ownership on every call.
     const { data } = await supabase.auth.getSession();
     const user = data.session?.user;
     if (!user) throw redirect({ to: "/" });
+    // Ishchi faqat /worker sahifasini ko'radi.
+    if (user.app_metadata["store_role"] === "worker" && location.pathname !== "/worker") {
+      throw redirect({ to: "/worker" });
+    }
     if (user.app_metadata["must_change_password"] !== false) throw redirect({ to: "/change-password" });
     return { email: user.email ?? "" };
   },
@@ -62,6 +67,7 @@ function Layout() {
   const [query, setQuery] = useState("");
   const { data: store } = useQuery(storeQuery());
   const { data: profile } = useQuery(ownerProfileQuery());
+  const { data: pending } = useQuery({ ...pendingSalesQuery(), enabled: pathname !== "/worker" });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -119,6 +125,7 @@ function Layout() {
             <Link key={to} to={to} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={() => setOpen(false)}>
               <Icon />{t(label)}
               {to === "/notifications" && unread > 0 && <span className="nav-badge">{unread}</span>}
+              {to === "/worker-orders" && pending && pending.length > 0 && <span className="nav-badge">{pending.length}</span>}
             </Link>
           ))}
         </nav>
