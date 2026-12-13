@@ -6,9 +6,32 @@ import { supabase } from '@/integrations/supabase/client';
 import { money, quantity, stockStatus, statusText } from '@/lib/store/domain';
 import type { Product } from '@/lib/store/types';
 import { useT } from '@/lib/store/i18n';
+
+// Mahsulot rasmlari keshi: path -> signed URL (30 daqiqa amal qiladi).
+// Sahifalararo qayta ishlatish so'rovlarni kamaytiradi.
+const thumbCache = new Map<string, string>();
+const thumbInflight = new Map<string, Promise<string>>();
+
+function loadThumb(path: string): Promise<string> {
+  const cached = thumbCache.get(path);
+  if (cached) return Promise.resolve(cached);
+  const pending = thumbInflight.get(path);
+  if (pending) return pending;
+  const task = supabase.storage.from('product-images')
+    .createSignedUrl(path, 1800, { transform: { width: 200, height: 200, resize: 'cover' } })
+    .then(({ data }) => {
+      thumbInflight.delete(path);
+      if (!data?.signedUrl) return '';
+      thumbCache.set(path, data.signedUrl);
+      return data.signedUrl;
+    })
+    .catch(() => { thumbInflight.delete(path); return ''; });
+  thumbInflight.set(path, task);
+  return task;
+}
 export function Currency({ value }: { value: number }) { return <>{money(value)} <small>so‘m</small></>; }
 export function Empty({ title = 'Hozircha ma’lumot yo‘q', text, children }: { title?: string; text?: string; children?: ReactNode }) { const t = useT(); return <div className="empty-state"><Package/><strong>{t(title)}</strong>{text && <p>{t(text)}</p>}{children}</div>; }
-export function ProductThumb({ path }: { path?: string | null | undefined }) { const [url, setUrl] = useState(''); useEffect(() => { let active = true; setUrl(''); if (path) supabase.storage.from('product-images').createSignedUrl(path, 1800).then(({ data }) => { if (active && data) setUrl(data.signedUrl); }); return () => { active = false; }; }, [path]); return url ? <img className="product-thumbnail" src={url} alt="Mahsulot"/> : <span className="product-thumbnail"><Package/></span>; }
+export function ProductThumb({ path }: { path?: string | null | undefined }) { const [url, setUrl] = useState(() => (path ? thumbCache.get(path) ?? '' : '')); useEffect(() => { let active = true; if (!path) { setUrl(''); return; } const cached = thumbCache.get(path); if (cached) { setUrl(cached); return; } loadThumb(path).then((u) => { if (active && u) setUrl(u); }); return () => { active = false; }; }, [path]); return url ? <img className="product-thumbnail" src={url} alt="Mahsulot" loading="lazy" decoding="async"/> : <span className="product-thumbnail"><Package/></span>; }
 export function ProductCell({ product }: { product: Product }) { return <div className="product-cell"><ProductThumb path={product.image_path}/><div><strong>{product.name}</strong><small>{product.sku} · {product.category || 'Boshqa'}</small></div></div>; }
 export function StockBadge({ product }: { product: Pick<Product, 'stock' | 'min_stock'> }) { const status = stockStatus(product.stock, product.min_stock); return <span className={`badge ${status}`}>{statusText[status]}</span>; }
 export function PageHeading({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) { const t = useT(); return <div className="page-heading"><div><h1>{t(title)}</h1>{subtitle && <p>{t(subtitle)}</p>}</div>{children && <div className="heading-actions">{children}</div>}</div>; }
