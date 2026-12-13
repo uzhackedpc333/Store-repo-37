@@ -217,3 +217,11 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 /* Qisqa ekranlarda yon panel scrollsiz sig‘ishi uchun ixchamlashtirish */
 @media(max-height:820px){.sidebar .brand{padding:0 8px 14px}.store-switch{padding:9px;margin:0 6px 12px}.nav-label{margin-bottom:5px}.nav-item{min-height:31px;padding:6px 11px}.nav-divider{margin:8px}.owner{padding:10px 7px 0;margin-top:10px}}
 @media(max-height:700px){.store-switch{display:none}.nav-item{min-height:27px;padding:4px 11px;font-size:11px}.nav-divider{margin:4px 8px}.nav-label{margin-bottom:3px}.owner{padding:8px 7px 0}.owner small{display:none}}
+
+/* Settings: toggle qatorlari (profil sozlamalarida checkbox o'rniga) */
+.settings-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--background)}
+.settings-toggle>span{display:grid;gap:2px}
+.settings-toggle strong{color:var(--foreground);font-size:13px}
+.settings-toggle small{color:var(--muted-foreground);font-size:11px}
+.settings-toggle input[type="checkbox"]{width:20px;height:20px;flex:0 0 auto;margin:0}
+@media(max-width:720px){.settings-toggle{padding:10px 12px}}

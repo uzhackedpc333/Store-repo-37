@@ -3,31 +3,23 @@ import { applyAppearance, clampFontScale, DEFAULT_FONT_SCALE, FONT_SCALES, MAX_F
 import { LANGUAGES, setLanguage, useLanguage, useT } from '@/lib/store/i18n';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Languages, Users, Pencil, Trash2, Eye, EyeOff } from 'lucide-react';
+import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Languages, Eye, EyeOff, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { ownerProfileQuery, storeQuery, useCreateWorker, useDeleteWorker, useStoreAction, useUpdateWorker, useUpdateOwnerProfile, workersQuery } from '@/lib/store/queries';
-import type { WorkerInfo } from '@/lib/store/types';
+import { ownerProfileQuery, storeQuery, useStoreAction, useUpdateOwnerProfile } from '@/lib/store/queries';
 import { changeOwnerPassword } from '@/lib/store/store.functions';
 import { supabase } from '@/integrations/supabase/client';
 import { Modal, PageHeading, SubmitButton, numberValue, textValue } from './common';
-import { CreateWorkerModal } from './worker-form';
 
 export function SettingsPage({ email }: { email: string }) {
   const { data } = useSuspenseQuery(storeQuery());
   const { data: profile } = useSuspenseQuery(ownerProfileQuery());
-  const { data: workers } = useSuspenseQuery(workersQuery());
   const action = useStoreAction();
   const saveProfile = useUpdateOwnerProfile();
-  const createWorker = useCreateWorker();
-  const updateWorker = useUpdateWorker();
-  const deleteWorker = useDeleteWorker();
   const updatePassword = useServerFn(changeOwnerPassword);
   const [newCategory, setNewCategory] = useState('');
   const [pwPending, setPwPending] = useState(false);
-  const [workerCreateOpen, setWorkerCreateOpen] = useState(false);
-  const [editingWorker, setEditingWorker] = useState<WorkerInfo | null>(null);
-  const [workerShowPw, setWorkerShowPw] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   const s = data.settings;
   const [theme, setTheme] = useState<ThemeMode>('dark');
@@ -90,28 +82,6 @@ export function SettingsPage({ email }: { email: string }) {
     });
   }
 
-  async function submitUpdateWorker(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!editingWorker) return;
-    const f = new FormData(e.currentTarget);
-    const password = textValue(f, 'password');
-    if (password && password.length < 4) { toast.error('Parol kamida 4 ta belgidan iborat bo‘lishi kerak'); return; }
-    try {
-      await updateWorker.mutateAsync({
-        id: editingWorker.id,
-        login: textValue(f, 'login') || null,
-        password: password || null,
-        display_name: textValue(f, 'display_name'),
-      });
-      setEditingWorker(null);
-    } catch {}
-  }
-
-  async function removeWorker(w: WorkerInfo) {
-    if (!window.confirm(`${w.display_name || w.email} ishchisini o‘chirasizmi? Bu akkaunt bilan kirish yopiladi.`)) return;
-    await deleteWorker.mutateAsync({ id: w.id });
-  }
-
   async function submitPassword(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formEl = e.currentTarget;
@@ -143,14 +113,16 @@ export function SettingsPage({ email }: { email: string }) {
 
   return (
     <>
-      <PageHeading title="Sozlamalar va profil" subtitle="Do‘kon ma’lumotlari, kategoriyalar, egasi profili va xavfsizlik." />
+      <PageHeading title="Sozlamalar va profil" subtitle="Do‘kon ma’lumotlari, kategoriyalar, ko‘rinish va xavfsizlik — hammasi bitta joyda." />
 
       <div className="settings-layout">
         <div className="grid gap-6">
           <section className="panel panel-body">
             <div className="section-top">
-              <h2 className="flex items-center gap-2"><Store size={15} /> Do‘kon ma’lumotlari</h2>
-              <small>Chek va yorliqlarda ko‘rinadi</small>
+              <div>
+                <h2 className="flex items-center gap-2"><Store size={16} /> Do‘kon ma’lumotlari</h2>
+                <p className="muted text-xs mt-1">Chek va yorliqlarda ko‘rinadigan asosiy ma’lumotlar</p>
+              </div>
             </div>
             <form onSubmit={submitStore}>
               <div className="form-grid">
@@ -165,8 +137,13 @@ export function SettingsPage({ email }: { email: string }) {
                     ))}
                   </select>
                 </label>
-                <label className="full">O‘lchov birliklari (vergul bilan)<input name="units" defaultValue={s.units.join(', ')} required /></label>
-                <label className="full">Xarajat toifalari (vergul bilan)<input name="expense_categories" defaultValue={s.expense_categories.join(', ')} required /></label>
+                <label className="full">O‘lchov birliklari (vergul bilan)
+                  <input name="units" defaultValue={s.units.join(', ')} required />
+                  <span className="muted text-xs">Masalan: Dona, Kg, Litr, Metr</span>
+                </label>
+                <label className="full">Xarajat toifalari (vergul bilan)
+                  <input name="expense_categories" defaultValue={s.expense_categories.join(', ')} required />
+                </label>
               </div>
               <div className="form-actions">
                 <SubmitButton pending={action.isPending} label="Sozlamalarni saqlash" />
@@ -176,8 +153,10 @@ export function SettingsPage({ email }: { email: string }) {
 
           <section className="panel panel-body">
             <div className="section-top">
-              <h2 className="flex items-center gap-2"><Tag size={15} /> Mahsulot kategoriyalari</h2>
-              <small>{data.categories.length} ta kategoriya</small>
+              <div>
+                <h2 className="flex items-center gap-2"><Tag size={16} /> Mahsulot kategoriyalari</h2>
+                <p className="muted text-xs mt-1">{data.categories.length} ta kategoriya · mahsulotlarni guruhlash uchun</p>
+              </div>
             </div>
             <div className="setting-categories">
               {data.categories.length ? data.categories.map((c) => <span key={c.id} className="badge">{c.name}</span>) : <span className="muted text-xs">Hali kategoriyalar qo‘shilmagan</span>}
@@ -192,22 +171,27 @@ export function SettingsPage({ email }: { email: string }) {
         <div className="grid gap-6 content-start">
           <section className="panel panel-body">
             <div className="section-top">
-              <h2 className="flex items-center gap-2"><Palette size={15} /> Ko‘rinish</h2>
-              <small>Shu qurilmada saqlanadi</small>
+              <div>
+                <h2 className="flex items-center gap-2"><Palette size={16} /> Ko‘rinish</h2>
+                <p className="muted text-xs mt-1">Til, mavzu va shrift — faqat shu qurilmada saqlanadi</p>
+              </div>
             </div>
-            <div className="grid gap-4">
-              <div className="grid gap-2"><span className="muted text-xs flex items-center gap-1"><Languages size={13} />{tr('Til')}</span>
+            <div className="grid gap-5">
+              <div className="grid gap-2">
+                <span className="muted text-xs flex items-center gap-1"><Languages size={13} />{tr('Til')}</span>
                 <div className="appearance-options">
                   {LANGUAGES.map((l) => <Button key={l.value} type="button" variant="outline" size="sm" className={lang === l.value ? 'selected' : ''} onClick={() => setLanguage(l.value)}>{l.label}</Button>)}
                 </div>
               </div>
-              <div className="grid gap-2"><span className="muted text-xs">{tr('Mavzu')}</span>
+              <div className="grid gap-2">
+                <span className="muted text-xs">{tr('Mavzu')}</span>
                 <div className="appearance-options">
                   <Button type="button" variant="outline" size="sm" className={theme === 'dark' ? 'selected' : ''} onClick={() => updateAppearance('dark', fontScale)}><Moon />{tr('Qorong‘i')}</Button>
                   <Button type="button" variant="outline" size="sm" className={theme === 'light' ? 'selected' : ''} onClick={() => updateAppearance('light', fontScale)}><Sun />{tr('Yorug‘ (oq)')}</Button>
                 </div>
               </div>
-              <div className="grid gap-2"><span className="muted text-xs">{tr('Shrift o‘lchami')}: {Math.round(shownScale * 100)}%</span>
+              <div className="grid gap-2">
+                <span className="muted text-xs">{tr('Shrift o‘lchami')}: {Math.round(shownScale * 100)}%</span>
                 <div className="appearance-options">
                   {FONT_SCALES.map((f) => <Button key={f} type="button" variant="outline" size="sm" className={shownScale === f ? 'selected' : ''} onClick={() => proposeScale(f)}>{Math.round(f * 100)}%{f === DEFAULT_FONT_SCALE ? ` (${tr('standart')})` : ''}</Button>)}
                 </div>
@@ -221,7 +205,9 @@ export function SettingsPage({ email }: { email: string }) {
                   </form>
                 </div>
               </div>
-              <div><Button type="button" variant="ghost" size="sm" onClick={() => { setPendingScale(null); setCustomText(''); updateAppearance('dark', DEFAULT_FONT_SCALE); setLanguage('uz'); }}><RotateCcw />{tr('Standartga qaytarish')}</Button></div>
+              <div>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setPendingScale(null); setCustomText(''); updateAppearance('dark', DEFAULT_FONT_SCALE); setLanguage('uz'); }}><RotateCcw />{tr('Standartga qaytarish')}</Button>
+              </div>
             </div>
           </section>
           {asking && pendingScale !== null && <Modal title="Shrift o‘lchami yoqdimi?" open onClose={() => confirmScale(false)}>
@@ -234,8 +220,11 @@ export function SettingsPage({ email }: { email: string }) {
 
           <section className="panel panel-body">
             <div className="section-top">
-              <h2 className="flex items-center gap-2"><User size={15} /> Do‘kon egasi profili</h2>
-              <small>SUPERADMIN</small>
+              <div>
+                <h2 className="flex items-center gap-2"><User size={16} /> Do‘kon egasi profili</h2>
+                <p className="muted text-xs mt-1">Ism, kirish emaili va ish tartibi sozlamalari</p>
+              </div>
+              <span className="badge">SUPERADMIN</span>
             </div>
             <form onSubmit={submitProfile}>
               <div className="form-grid">
@@ -248,8 +237,22 @@ export function SettingsPage({ email }: { email: string }) {
                     <option value="90">Oxirgi 90 kun</option>
                   </select>
                 </label>
-                <label className="checkbox-label full"><input type="checkbox" name="sound_on_scan" defaultChecked={profile.preferences.sound_on_scan} /> Skaner ovozli tasdig‘i</label>
-                <label className="checkbox-label full"><input type="checkbox" name="compact_tables" defaultChecked={profile.preferences.compact_tables} /> Ixcham jadval ko‘rinishi</label>
+              </div>
+              <div className="grid gap-3 mt-1">
+                <label className="settings-toggle">
+                  <span>
+                    <strong>Skaner ovozli tasdig‘i</strong>
+                    <small>Mahsulot skanerlanganda ovoz chiqadi</small>
+                  </span>
+                  <input type="checkbox" name="sound_on_scan" defaultChecked={profile.preferences.sound_on_scan} />
+                </label>
+                <label className="settings-toggle">
+                  <span>
+                    <strong>Ixcham jadvallar</strong>
+                    <small>Ro‘yxatlarda kam joy egallaydi, ko‘proq qator sig‘adi</small>
+                  </span>
+                  <input type="checkbox" name="compact_tables" defaultChecked={profile.preferences.compact_tables} />
+                </label>
               </div>
               <div className="form-actions">
                 <SubmitButton pending={saveProfile.isPending} label="Profilni saqlash" />
@@ -259,46 +262,21 @@ export function SettingsPage({ email }: { email: string }) {
 
           <section className="panel panel-body">
             <div className="section-top">
-              <h2 className="flex items-center gap-2"><Users size={15} /> Ishchilar</h2>
-              <small>{workers.length} ta akkaunt</small>
-            </div>
-            <p className="form-note mb-3">Ishchi faqat buyurtma yig‘ish sahifasini ko‘radi. Login — username (masalan <span className="mono">ishchi1</span>) yoki to‘liq email. Parolni admin belgilaydi.</p>
-            {workers.length ? (
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead><tr><th>Ism-familiya</th><th>Login</th><th className="numeric">Amallar</th></tr></thead>
-                  <tbody>
-                    {workers.map((w) => (
-                      <tr key={w.id}>
-                        <td><strong>{w.display_name || '—'}</strong></td>
-                        <td className="mono muted">{w.email}</td>
-                        <td className="numeric">
-                          <div className="row-actions">
-                            <Button variant="ghost" size="icon" title="Tahrirlash" aria-label={`${w.email}ni tahrirlash`} onClick={() => setEditingWorker(w)}><Pencil /></Button>
-                            <Button variant="ghost" size="icon" title="O‘chirish" aria-label={`${w.email}ni o‘chirish`} disabled={deleteWorker.isPending} onClick={() => removeWorker(w)}><Trash2 /></Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div>
+                <h2 className="flex items-center gap-2"><LockKeyhole size={16} /> Parolni o‘zgartirish</h2>
+                <p className="muted text-xs mt-1">Kamida 4 ta belgi · joriy parolingiz talab qilinadi</p>
               </div>
-            ) : <p className="form-note">Hali ishchilar yo‘q.</p>}
-            <div className="form-actions">
-              <Button type="button" onClick={() => setWorkerCreateOpen(true)}><Plus /> Ishchi qo‘shish</Button>
-            </div>
-          </section>
-
-          <section className="panel panel-body">
-            <div className="section-top">
-              <h2 className="flex items-center gap-2"><LockKeyhole size={15} /> Parolni o‘zgartirish</h2>
-              <small>Kamida 4 ta belgi</small>
             </div>
             <form onSubmit={submitPassword}>
               <div className="form-grid">
                 <label className="full">Joriy parol<input name="current" type="password" autoComplete="current-password" required /></label>
-                <label className="full">Yangi parol<input name="password" type="password" autoComplete="new-password" minLength={4} required /></label>
-                <label className="full">Yangi parolni takrorlang<input name="confirm" type="password" autoComplete="new-password" minLength={4} required /></label>
+                <label className="full">Yangi parol
+                  <div className="password-input">
+                    <input name="password" type={showPw ? 'text' : 'password'} autoComplete="new-password" minLength={4} required placeholder="Kamida 4 ta belgi" />
+                    <Button type="button" variant="ghost" size="icon" aria-label={showPw ? 'Parolni yashirish' : 'Parolni ko‘rsatish'} onClick={() => setShowPw(!showPw)}>{showPw ? <EyeOff /> : <Eye />}</Button>
+                  </div>
+                </label>
+                <label className="full">Yangi parolni takrorlang<input name="confirm" type={showPw ? 'text' : 'password'} autoComplete="new-password" minLength={4} required /></label>
               </div>
               <div className="form-actions">
                 <SubmitButton pending={pwPending} label="Parolni yangilash" />
@@ -307,30 +285,6 @@ export function SettingsPage({ email }: { email: string }) {
           </section>
         </div>
       </div>
-
-      {workerCreateOpen && <CreateWorkerModal onClose={() => setWorkerCreateOpen(false)} />}
-
-      {editingWorker && (
-        <Modal title="Ishchini tahrirlash" open onClose={() => setEditingWorker(null)}>
-          <form onSubmit={submitUpdateWorker}>
-            <div className="form-grid">
-              <label className="full">Login (username yoki email)
-                <input name="login" defaultValue={editingWorker.email} autoComplete="off" required />
-              </label>
-              <label className="full">Yangi parol (bo‘sh qolsa o‘zgarmaydi)
-                <input name="password" type="password" autoComplete="new-password" minLength={4} />
-              </label>
-              <label className="full">Ism-familiya
-                <input name="display_name" defaultValue={editingWorker.display_name} />
-              </label>
-            </div>
-            <div className="form-actions">
-              <Button type="button" variant="outline" onClick={() => setEditingWorker(null)} disabled={updateWorker.isPending}>Bekor qilish</Button>
-              <SubmitButton pending={updateWorker.isPending} label="Saqlash" />
-            </div>
-          </form>
-        </Modal>
-      )}
     </>
   );
 }
