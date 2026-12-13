@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard, ShoppingCart, Receipt, HandCoins, Package, Warehouse, ScanLine,
-  Truck, Wallet, FileBarChart2, Bell, Shield, Settings, LogOut, Menu, Search, Store, ClipboardList, UserPlus,
+  Truck, Wallet, FileBarChart2, Bell, Shield, Settings, LogOut, Menu, Search, Store, ClipboardList, Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/store/brand";
 import { Modal } from "@/components/store/common";
-import { CreateWorkerModal } from "@/components/store/worker-form";
+import { WorkersPanel } from "@/components/store/workers-panel";
 import { supabase } from "@/integrations/supabase/client";
 import { ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
 import { money, quantity } from "@/lib/store/domain";
@@ -122,7 +122,7 @@ function Layout() {
             </Link>
           ))}
           <button type="button" className="nav-item" onClick={() => { setWorkerAddOpen(true); setOpen(false); }}>
-            <UserPlus />{t("Ishchi qo‘shish")}
+            <Users />{t("Ishchilar")}
           </button>
           <div className="nav-divider" />
           <div className="nav-label">{t("BOSHQARUV")}</div>
@@ -207,7 +207,7 @@ function Layout() {
           ))}
         </div>
       </Modal>
-      {workerAddOpen && <CreateWorkerModal onClose={() => setWorkerAddOpen(false)} />}
+      {workerAddOpen && <WorkersPanel onClose={() => setWorkerAddOpen(false)} />}
     </div>
   );
 }
