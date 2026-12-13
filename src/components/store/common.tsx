@@ -8,9 +8,39 @@ import type { Product } from '@/lib/store/types';
 import { useT } from '@/lib/store/i18n';
 
 // Mahsulot rasmlari keshi: path -> signed URL (30 daqiqa amal qiladi).
-// Sahifalararo qayta ishlatish so'rovlarni kamaytiradi.
+// Sahifalararo VA refreshdan keyin ham qayta ishlatiladi (localStorage):
+// rasm avval bo'sh ikonka bo'lib ko'rinib, keyin paydo bo'lmaydi.
+const THUMB_KEY = 'store-thumb-urls-v1';
+const THUMB_TTL_MS = 25 * 60_000;
+
+type ThumbEntry = { url: string; exp: number };
 const thumbCache = new Map<string, string>();
 const thumbInflight = new Map<string, Promise<string>>();
+
+function readPersistedThumbs(): Record<string, ThumbEntry> {
+  try {
+    const raw = localStorage.getItem(THUMB_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, ThumbEntry>;
+    const now = Date.now();
+    for (const [k, v] of Object.entries(parsed)) {
+      if (v && typeof v.url === 'string' && v.exp > now) thumbCache.set(k, v.url);
+      else delete parsed[k];
+    }
+    return parsed;
+  } catch { return {}; }
+}
+
+function persistThumb(path: string, url: string) {
+  try {
+    const all = readPersistedThumbs();
+    all[path] = { url, exp: Date.now() + THUMB_TTL_MS };
+    localStorage.setItem(THUMB_KEY, JSON.stringify(all));
+  } catch { /* private mode — xotira keshi yetarli */ }
+}
+
+// Birinchi renderdan oldin ham keshta bo'lishi uchun darhol o'qish.
+readPersistedThumbs();
 
 function loadThumb(path: string): Promise<string> {
   const cached = thumbCache.get(path);
@@ -23,6 +53,7 @@ function loadThumb(path: string): Promise<string> {
       thumbInflight.delete(path);
       if (!data?.signedUrl) return '';
       thumbCache.set(path, data.signedUrl);
+      persistThumb(path, data.signedUrl);
       return data.signedUrl;
     })
     .catch(() => { thumbInflight.delete(path); return ''; });
