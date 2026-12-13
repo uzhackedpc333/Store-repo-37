@@ -36,7 +36,7 @@ async function printStaged(root: HTMLElement, pageCss = '') {
   frame.contentWindow!.print();
   setTimeout(() => frame.remove(), 1000);
 }
-function Codes({ product, qr, barcode }: { product: Product; qr: boolean; barcode: boolean }) {
+function Codes({ product, qr, barcode, barcodeText = true }: { product: Product; qr: boolean; barcode: boolean; barcodeText?: boolean }) {
   const [url, setUrl] = useState('');
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {
@@ -73,7 +73,7 @@ function Codes({ product, qr, barcode }: { product: Product; qr: boolean; barcod
       {barcode && (
         <div className="label-barcode-box">
           <svg className="label-barcode" ref={ref} role="img" aria-label="Mahsulot shtrix kodi" />
-          <span className="label-barcode-text">{product.barcode}</span>
+          {barcodeText && <span className="label-barcode-text">{product.barcode}</span>}
         </div>
       )}
     </div>
@@ -82,7 +82,7 @@ function Codes({ product, qr, barcode }: { product: Product; qr: boolean; barcod
 
 type Side = 'front' | 'back' | 'single';
 
-function Label({ product, storeName, size, qr, barcode, image, side = 'single' }: { product: Product; storeName: string; size: string; qr: boolean; barcode: boolean; image: boolean; side?: Side }) {
+function Label({ product, storeName, size, qr, barcode, barcodeText, image, side = 'single' }: { product: Product; storeName: string; size: string; qr: boolean; barcode: boolean; barcodeText: boolean; image: boolean; side?: Side }) {
   const showCodes = side !== 'front';
   const showInfo = side !== 'back';
   return (
@@ -105,8 +105,8 @@ function Label({ product, storeName, size, qr, barcode, image, side = 'single' }
           </div>
         </>
       )}
-      {showCodes && <Codes product={product} qr={qr} barcode={barcode} />}
-      {!showInfo && !showCodes && <Codes product={product} qr={qr} barcode={barcode} />}
+      {showCodes && <Codes product={product} qr={qr} barcode={barcode} barcodeText={barcodeText} />}
+      {!showInfo && !showCodes && <Codes product={product} qr={qr} barcode={barcode} barcodeText={barcodeText} />}
     </div>
   );
 }
@@ -135,6 +135,7 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
   const [copies, setCopies] = useState(1);
   const [qr, setQr] = useState(true);
   const [barcode, setBarcode] = useState(true);
+  const [barcodeText, setBarcodeText] = useState(true);
   const [image, setImage] = useState(false);
   const [mode, setMode] = useState<PrintMode>('sheet');
   const [cols, setCols] = useState(3);
@@ -167,17 +168,17 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
       return (
         <>
           <div className="label-sheet">
-            {expanded.map((p, i) => <Label key={`f-${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={frontSide} />)}
+            {expanded.map((p, i) => <Label key={`f-${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} side={frontSide} />)}
           </div>
           <div className="label-sheet">
-            {expanded.map((p, i) => <Label key={`b-${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={backSide} />)}
+            {expanded.map((p, i) => <Label key={`b-${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} side={backSide} />)}
           </div>
         </>
       );
     }
     return (
       <div className="label-sheet">
-        {expanded.map((p, i) => <Label key={`${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />)}
+        {expanded.map((p, i) => <Label key={`${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} />)}
       </div>
     );
   }
@@ -221,8 +222,15 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
         <div className="label-toggles full">
           <label className="checkbox-label"><input type="checkbox" checked={qr} onChange={(e) => setQr(e.target.checked)} />QR kod</label>
           <label className="checkbox-label"><input type="checkbox" checked={barcode} onChange={(e) => setBarcode(e.target.checked)} />Shtrix kod</label>
+          <label className="checkbox-label"><input type="checkbox" checked={barcodeText} onChange={(e) => setBarcodeText(e.target.checked)} />Shtrix texti</label>
           <label className="checkbox-label"><input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} />Mahsulot rasmi</label>
           <label className="checkbox-label"><input type="checkbox" checked={showPreview} onChange={(e) => setShowPreview(e.target.checked)} />To‘liq preview</label>
+        </div>
+        <div className="label-quick full">
+          <Button type="button" variant="outline" size="sm" onClick={() => { setBarcode(false); setBarcodeText(true); }}>Barcode olib tashlash</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => setQr(false)}>QR kodni olib tashlash</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => setBarcodeText(false)} disabled={!barcode}>Barcode textini olib tashlash</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => { setQr(true); setBarcode(true); setBarcodeText(true); }}>Hammasini qaytarish</Button>
         </div>
       </div>
 
@@ -232,7 +240,7 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
             <span>{size.replace('x', ' × ')} mm · {mode === 'single-sticker' ? 'Bitta stiker' : mode === 'a4' ? `A4 · ${shownCols} ustun` : mode === 'duplex' ? 'Old/orqa' : 'Termo yorliq'}</span>
             <span>1 : 1 ko‘rinish</span>
           </div>
-          <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={mode === 'duplex' ? frontSide : 'single'} />
+          <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} side={mode === 'duplex' ? frontSide : 'single'} />
         </div>
       )}
 
@@ -246,7 +254,7 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
             <div className="a4-preview">
               {pages.map((page, pi) => (
                 <div key={pi} className="a4-page" style={{ ['--cols' as string]: shownCols }}>
-                  {page.map((p, i) => <Label key={`${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />)}
+                  {page.map((p, i) => <Label key={`${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} />)}
                   {pi < pages.length - 1 && <div className="a4-page-break" />}
                 </div>
               ))}
@@ -254,21 +262,21 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
           ) : mode === 'duplex' ? (
             <div className="label-stage">
               <div className="label-stage-meta"><span>Old tomon</span></div>
-              <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={frontSide} />
+              <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} side={frontSide} />
               <div className="label-stage-meta"><span>Orqa tomon</span></div>
-              <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={backSide} />
+              <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} side={backSide} />
             </div>
           ) : mode === 'single-sticker' ? (
             <div className="label-stage">
               <div className="label-stage-meta"><span>Har bir stiker alohida qog‘ozda</span></div>
               <div className="label-sheet">
-                {expanded.slice(0, 6).map((p, i) => <Label key={i} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />)}
+                {expanded.slice(0, 6).map((p, i) => <Label key={i} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} />)}
               </div>
               {expanded.length > 6 && <p className="form-note">…va yana {expanded.length - 6} ta</p>}
             </div>
           ) : (
             <div className="label-sheet">
-              {expanded.slice(0, 12).map((p, i) => <Label key={i} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />)}
+              {expanded.slice(0, 12).map((p, i) => <Label key={i} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} barcodeText={barcodeText} image={image} />)}
             </div>
           )}
         </div>

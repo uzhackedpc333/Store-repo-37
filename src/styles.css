@@ -294,3 +294,6 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .print-region .label-codes.both .label-barcode-text{font-size:4pt;letter-spacing:.2pt;white-space:nowrap}
   .print-region .label-codes.single .label-barcode{max-width:40mm;height:6mm}
 }
+
+/* Yorliq: tez almashtirish tugmalari */
+.label-quick{display:flex;flex-wrap:wrap;gap:8px}
