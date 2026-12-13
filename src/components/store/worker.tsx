@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, Minus, Plus, ScanLine, Search, Trash2, X, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 
 interface CartLine { product_id: string; quantity: number }
 
-export function WorkerPage() {
+export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
   const { data: products } = useSuspenseQuery(workerProductsQuery());
   const { data: orders } = useSuspenseQuery(myOrdersQuery());
   const client = useQueryClient();
@@ -43,6 +43,14 @@ export function WorkerPage() {
     setCart([]); setCustomerName(''); setCustomerPhone(''); setCode(''); setSearch('');
     setKey(crypto.randomUUID());
   }
+
+  // Pastki paneldagi katta "+" tugmasidan ochiladi.
+  const firstSignal = useRef(openSignal);
+  useEffect(() => {
+    if (openSignal === firstSignal.current) return;
+    setOpen(true); resetForm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSignal]);
 
   function add(id: string) {
     const p = products.find((v) => v.id === id);
@@ -91,7 +99,7 @@ export function WorkerPage() {
   return (
     <>
       <PageHeading title="Buyurtma yig'ish" subtitle="Yangi buyurtma yarating, mahsulotlarni skanerlab qo'shing va tamomlang.">
-        <Button size="lg" onClick={() => { setOpen(true); resetForm(); }}><Plus />Yangi buyurtma</Button>
+        <Button size="lg" className="worker-add-btn" onClick={() => { setOpen(true); resetForm(); }}><Plus size={24} />Yangi buyurtma</Button>
       </PageHeading>
 
       <section className="panel">
@@ -158,17 +166,17 @@ export function WorkerPage() {
           <div className="panel mt-4" style={{ padding: 12 }}>
             <h3 style={{ marginBottom: 8 }}>Buyurtma tarkibi</h3>
             {items.length ? items.map((i) => (
-              <div className="cart-line" key={i.product_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '6px 0' }}>
-                <div>
+              <div className="cart-line worker-cart-line" key={i.product_id}>
+                <div className="worker-cart-info">
                   <strong>{i.product.name}</strong>
                   <div className="muted text-xs">{money(i.product.selling_price)} so‘m / {i.product.unit.toLowerCase()}</div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div className="worker-cart-controls">
                   <Button variant="outline" size="icon" aria-label={`${i.product.name} kamaytirish`} onClick={() => changeQty(i.product_id, Math.max(0, i.quantity - 1))}><Minus /></Button>
                   <input aria-label={`${i.product.name} miqdori`} type="number" min={0} max={i.product.stock} step="0.001" value={i.quantity}
-                    onChange={(e) => changeQty(i.product_id, Number(e.target.value))} style={{ width: 90 }} />
+                    onChange={(e) => changeQty(i.product_id, Number(e.target.value))} />
                   <Button variant="outline" size="icon" aria-label={`${i.product.name} oshirish`} onClick={() => changeQty(i.product_id, i.quantity + 1)}><Plus /></Button>
-                  <strong style={{ minWidth: 110, textAlign: 'right' }}>{money(i.quantity * i.product.selling_price)} so‘m</strong>
+                  <strong className="worker-cart-sum">{money(i.quantity * i.product.selling_price)} so‘m</strong>
                   <Button variant="ghost" size="icon" title="O'chirish" onClick={() => setCart((c) => c.filter((v) => v.product_id !== i.product_id))}><Trash2 /></Button>
                 </div>
               </div>

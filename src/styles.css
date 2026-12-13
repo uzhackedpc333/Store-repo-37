@@ -225,3 +225,26 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 .settings-toggle small{color:var(--muted-foreground);font-size:11px}
 .settings-toggle input[type="checkbox"]{width:20px;height:20px;flex:0 0 auto;margin:0}
 @media(max-width:720px){.settings-toggle{padding:10px 12px}}
+
+/* Ishchi qobig'i: sidebar YO'Q — faqat brend + chiqish + katta "+" */
+.worker-shell{min-height:100dvh;background:var(--background)}
+.worker-topbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;background:var(--background)}
+.worker-email{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.worker-page{padding-bottom:110px}
+.worker-add-btn{min-height:56px;padding:14px 22px;font-size:16px;font-weight:600;border-radius:12px;gap:8px}
+.worker-bottombar{display:none}
+.worker-cart-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;flex-wrap:wrap}
+.worker-cart-info{min-width:0}
+.worker-cart-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.worker-cart-controls input{width:92px;text-align:center}
+.worker-cart-sum{min-width:104px;text-align:right;white-space:nowrap}
+@media(max-width:720px){
+  .worker-page{padding:16px 14px 120px}
+  .worker-bottombar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--background);border-top:1px solid var(--border)}
+  .worker-bottombar .worker-add-btn{width:100%;min-height:60px;font-size:17px}
+  .worker-cart-line{align-items:flex-start}
+  .worker-cart-controls{width:100%}
+  .worker-cart-controls input{flex:1;min-width:76px}
+  .worker-cart-sum{min-width:0;flex:1;text-align:right}
+  .worker-topbar{padding:10px 14px}
+}

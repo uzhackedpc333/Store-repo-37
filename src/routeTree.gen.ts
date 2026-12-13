@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
+import { Route as WorkerRouteImport } from './routes/worker'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDebtsRouteImport } from './routes/_authenticated/debts'
@@ -25,7 +26,6 @@ import { Route as AuthenticatedScannerRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AuthenticatedWarehouseRouteImport } from './routes/_authenticated/warehouse'
-import { Route as AuthenticatedWorkerRouteImport } from './routes/_authenticated/worker'
 import { Route as AuthenticatedWorkerOrdersRouteImport } from './routes/_authenticated/worker-orders'
 import { Route as AuthenticatedWorkersRouteImport } from './routes/_authenticated/workers'
 import { Route as PCodeRouteImport } from './routes/p.$code'
@@ -42,6 +42,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const ChangePasswordRoute = ChangePasswordRouteImport.update({
   id: '/change-password',
   path: '/change-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkerRoute = WorkerRouteImport.update({
+  id: '/worker',
+  path: '/worker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAuditRoute = AuthenticatedAuditRouteImport.update({
@@ -110,11 +115,6 @@ const AuthenticatedWarehouseRoute = AuthenticatedWarehouseRouteImport.update({
   path: '/warehouse',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedWorkerRoute = AuthenticatedWorkerRouteImport.update({
-  id: '/worker',
-  path: '/worker',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedWorkerOrdersRoute =
   AuthenticatedWorkerOrdersRouteImport.update({
     id: '/worker-orders',
@@ -135,6 +135,7 @@ const PCodeRoute = PCodeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/change-password': typeof ChangePasswordRoute
+  '/worker': typeof WorkerRoute
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/debts': typeof AuthenticatedDebtsRoute
@@ -148,7 +149,6 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
   '/warehouse': typeof AuthenticatedWarehouseRoute
-  '/worker': typeof AuthenticatedWorkerRoute
   '/worker-orders': typeof AuthenticatedWorkerOrdersRoute
   '/workers': typeof AuthenticatedWorkersRoute
   '/p/$code': typeof PCodeRoute
@@ -156,6 +156,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/change-password': typeof ChangePasswordRoute
+  '/worker': typeof WorkerRoute
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/debts': typeof AuthenticatedDebtsRoute
@@ -169,7 +170,6 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
   '/warehouse': typeof AuthenticatedWarehouseRoute
-  '/worker': typeof AuthenticatedWorkerRoute
   '/worker-orders': typeof AuthenticatedWorkerOrdersRoute
   '/workers': typeof AuthenticatedWorkersRoute
   '/p/$code': typeof PCodeRoute
@@ -179,6 +179,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/change-password': typeof ChangePasswordRoute
+  '/worker': typeof WorkerRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/debts': typeof AuthenticatedDebtsRoute
@@ -192,7 +193,6 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRoute
   '/_authenticated/warehouse': typeof AuthenticatedWarehouseRoute
-  '/_authenticated/worker': typeof AuthenticatedWorkerRoute
   '/_authenticated/worker-orders': typeof AuthenticatedWorkerOrdersRoute
   '/_authenticated/workers': typeof AuthenticatedWorkersRoute
   '/p/$code': typeof PCodeRoute
@@ -202,6 +202,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/change-password'
+    | '/worker'
     | '/audit'
     | '/dashboard'
     | '/debts'
@@ -215,7 +216,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/suppliers'
     | '/warehouse'
-    | '/worker'
     | '/worker-orders'
     | '/workers'
     | '/p/$code'
@@ -223,6 +223,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/change-password'
+    | '/worker'
     | '/audit'
     | '/dashboard'
     | '/debts'
@@ -236,7 +237,6 @@ export interface FileRouteTypes {
     | '/settings'
     | '/suppliers'
     | '/warehouse'
-    | '/worker'
     | '/worker-orders'
     | '/workers'
     | '/p/$code'
@@ -245,6 +245,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/change-password'
+    | '/worker'
     | '/_authenticated/audit'
     | '/_authenticated/dashboard'
     | '/_authenticated/debts'
@@ -258,7 +259,6 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/suppliers'
     | '/_authenticated/warehouse'
-    | '/_authenticated/worker'
     | '/_authenticated/worker-orders'
     | '/_authenticated/workers'
     | '/p/$code'
@@ -268,6 +268,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   ChangePasswordRoute: typeof ChangePasswordRoute
+  WorkerRoute: typeof WorkerRoute
   PCodeRoute: typeof PCodeRoute
 }
 
@@ -292,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/change-password'
       fullPath: '/change-password'
       preLoaderRoute: typeof ChangePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/worker': {
+      id: '/worker'
+      path: '/worker'
+      fullPath: '/worker'
+      preLoaderRoute: typeof WorkerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/audit': {
@@ -385,13 +393,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWarehouseRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/worker': {
-      id: '/_authenticated/worker'
-      path: '/worker'
-      fullPath: '/worker'
-      preLoaderRoute: typeof AuthenticatedWorkerRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/worker-orders': {
       id: '/_authenticated/worker-orders'
       path: '/worker-orders'
@@ -430,7 +431,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRoute
   AuthenticatedWarehouseRoute: typeof AuthenticatedWarehouseRoute
-  AuthenticatedWorkerRoute: typeof AuthenticatedWorkerRoute
   AuthenticatedWorkerOrdersRoute: typeof AuthenticatedWorkerOrdersRoute
   AuthenticatedWorkersRoute: typeof AuthenticatedWorkersRoute
 }
@@ -449,7 +449,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRoute,
   AuthenticatedWarehouseRoute: AuthenticatedWarehouseRoute,
-  AuthenticatedWorkerRoute: AuthenticatedWorkerRoute,
   AuthenticatedWorkerOrdersRoute: AuthenticatedWorkerOrdersRoute,
   AuthenticatedWorkersRoute: AuthenticatedWorkersRoute,
 }
@@ -462,6 +461,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   ChangePasswordRoute: ChangePasswordRoute,
+  WorkerRoute: WorkerRoute,
   PCodeRoute: PCodeRoute,
 }
 export const routeTree = rootRouteImport
