@@ -121,7 +121,7 @@ function Layout() {
               <Icon />{t(label)}
             </Link>
           ))}
-          <button type="button" className="nav-item" onClick={() => { setWorkerAddOpen(true); setOpen(false); }}>
+          <button type="button" className="nav-item nav-button" onClick={() => { setWorkerAddOpen(true); setOpen(false); }}>
             <Users />{t("Ishchilar")}
           </button>
           <div className="nav-divider" />
