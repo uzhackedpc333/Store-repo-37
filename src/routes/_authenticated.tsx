@@ -8,7 +8,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/store/brand";
 import { Modal } from "@/components/store/common";
-import { WorkersPanel } from "@/components/store/workers-panel";
 import { supabase } from "@/integrations/supabase/client";
 import { ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
 import { money, quantity } from "@/lib/store/domain";
@@ -22,6 +21,7 @@ const primaryNav = [
   { to: "/products", label: "Mahsulotlar", icon: Package },
   { to: "/warehouse", label: "Ombor", icon: Warehouse },
   { to: "/scanner", label: "Skaner", icon: ScanLine },
+  { to: "/workers", label: "Ishchilar", icon: Users },
 ] as const;
 
 const secondaryNav = [
@@ -65,7 +65,6 @@ function Layout() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [workerAddOpen, setWorkerAddOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { data: store } = useQuery(storeQuery());
   const { data: profile } = useQuery(ownerProfileQuery());
@@ -121,9 +120,6 @@ function Layout() {
               <Icon />{t(label)}
             </Link>
           ))}
-          <button type="button" className="nav-item nav-button" onClick={() => { setWorkerAddOpen(true); setOpen(false); }}>
-            <Users />{t("Ishchilar")}
-          </button>
           <div className="nav-divider" />
           <div className="nav-label">{t("BOSHQARUV")}</div>
           {secondaryNav.map(({ to, label, icon: Icon }) => (
@@ -207,7 +203,6 @@ function Layout() {
           ))}
         </div>
       </Modal>
-      {workerAddOpen && <WorkersPanel onClose={() => setWorkerAddOpen(false)} />}
     </div>
   );
 }
