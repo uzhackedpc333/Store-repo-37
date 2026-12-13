@@ -283,3 +283,30 @@ REVOKE EXECUTE ON FUNCTION public.store_pending_orders() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.store_pending_orders() TO authenticated;
 REVOKE EXECUTE ON FUNCTION public.store_worker_orders(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.store_worker_orders(uuid) TO authenticated;
+
+-- Mahsulotni doimiy o'chirish (faqat superadmin).
+-- Bog'liq qatorlar (sale_items, purchase_items, inventory_movements,
+-- notifications, pending_items) bitta tranzaksiyada o'chiriladi;
+-- to'liq nusxa audit_logs ga yoziladi (tarix buzilmaydi).
+CREATE OR REPLACE FUNCTION public.store_delete_product(p_product_id uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  pr products%rowtype;
+  result jsonb;
+BEGIN
+  PERFORM public.assert_store_owner();
+  SELECT * INTO STRICT pr FROM products WHERE id = p_product_id FOR UPDATE;
+  result := to_jsonb(pr);
+  DELETE FROM sale_items WHERE product_id = p_product_id;
+  DELETE FROM purchase_items WHERE product_id = p_product_id;
+  DELETE FROM inventory_movements WHERE product_id = p_product_id;
+  DELETE FROM notifications WHERE product_id = p_product_id;
+  DELETE FROM pending_items WHERE product_id = p_product_id;
+  DELETE FROM products WHERE id = p_product_id;
+  INSERT INTO audit_logs(action, entity_id, actor_id, before_data)
+  VALUES ('delete_product', p_product_id, auth.uid(), result);
+  RETURN result;
+END $$;
+
+REVOKE EXECUTE ON FUNCTION public.store_delete_product(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.store_delete_product(uuid) TO authenticated;

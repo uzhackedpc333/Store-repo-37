@@ -166,3 +166,15 @@ export const cancelOrder = createServerFn({ method: 'POST' }).middleware([requir
   if (error) throw new Error(error.message);
   return result as { id: string } | null;
 });
+
+// Mahsulotni doimiy o'chirish (faqat superadmin) — bog'liq tarix bilan birga,
+// to'liq nusxa audit_logs ga yoziladi (store_delete_product).
+export const deleteProduct = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({
+  product_id: z.string().uuid(),
+})).handler(async ({ data, context }) => {
+  await assertOwner(context);
+  const client = context.supabase as unknown as RpcClient;
+  const { data: result, error } = await client.rpc('store_delete_product', { p_product_id: data.product_id });
+  if (error) throw new Error(error.message);
+  return result as { id: string } | null;
+});
