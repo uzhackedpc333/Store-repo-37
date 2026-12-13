@@ -8,7 +8,7 @@ import { productLink } from '@/lib/store/passport';
 import type { Product, Sale, Settings } from '@/lib/store/types';
 
 // Prints in an isolated iframe once QR images and barcode bars exist, so the modal and app never leak into the page.
-async function printStaged(root: HTMLElement) {
+async function printStaged(root: HTMLElement, pageCss = '') {
   const deadline = Date.now() + 3000;
   const ready = () => Array.from(root.querySelectorAll('img')).every((i) => i.getAttribute('src') && i.complete) && Array.from(root.querySelectorAll('svg.label-barcode')).every((v) => v.childElementCount > 0);
   while (!ready() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 60));
@@ -21,7 +21,7 @@ async function printStaged(root: HTMLElement) {
   const doc = frame.contentDocument!;
   const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"],style')).map((n) => n.outerHTML).join('');
   doc.open();
-  doc.write(`<!doctype html><html><head>${styles}</head><body>${clone.outerHTML}</body></html>`);
+  doc.write(`<!doctype html><html><head>${styles}${pageCss ? `<style>${pageCss}</style>` : ''}</head><body>${clone.outerHTML}</body></html>`);
   doc.close();
   await new Promise<void>((resolve) => {
     const links = Array.from(doc.querySelectorAll('link[rel="stylesheet"]')) as HTMLLinkElement[];
@@ -80,26 +80,54 @@ function Codes({ product, qr, barcode }: { product: Product; qr: boolean; barcod
   );
 }
 
-function Label({ product, storeName, size, qr, barcode, image }: { product: Product; storeName: string; size: string; qr: boolean; barcode: boolean; image: boolean }) {
+type Side = 'front' | 'back' | 'single';
+
+function Label({ product, storeName, size, qr, barcode, image, side = 'single' }: { product: Product; storeName: string; size: string; qr: boolean; barcode: boolean; image: boolean; side?: Side }) {
+  const showCodes = side !== 'front';
+  const showInfo = side !== 'back';
   return (
-    <div className={`label-preview size-${size}`}>
-      <div className="label-top">
-        <span className="label-brand">{storeName}</span>
-        <span className="label-sku">{product.sku}</span>
-      </div>
-      <div className="label-main">
-        {image && <ProductThumb path={product.image_path} />}
-        <div className="label-info">
-          <h3 className="label-name">{product.name}</h3>
-          <div className="label-price-row">
-            <span className="label-price">{money(product.selling_price)}</span>
-            <span className="label-unit">so‘m / {product.unit.toLowerCase()}</span>
+    <div className={`label-preview size-${size} label-${side}`}>
+      {showInfo && (
+        <>
+          <div className="label-top">
+            <span className="label-brand">{storeName}</span>
+            <span className="label-sku">{product.sku}</span>
           </div>
-        </div>
-      </div>
-      <Codes product={product} qr={qr} barcode={barcode} />
+          <div className="label-main">
+            {image && <ProductThumb path={product.image_path} />}
+            <div className="label-info">
+              <h3 className="label-name">{product.name}</h3>
+              <div className="label-price-row">
+                <span className="label-price">{money(product.selling_price)}</span>
+                <span className="label-unit">so‘m / {product.unit.toLowerCase()}</span>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+      {showCodes && <Codes product={product} qr={qr} barcode={barcode} />}
+      {!showInfo && !showCodes && <Codes product={product} qr={qr} barcode={barcode} />}
     </div>
   );
+}
+
+const LABEL_SIZES = ['40x30', '50x30', '58x40', '60x40'];
+const sizeDims = (size: string) => {
+  const [w, h] = size.split('x').map(Number);
+  return { w: w || 50, h: h || 30 };
+};
+
+type PrintMode = 'sheet' | 'a4' | 'duplex' | 'single-sticker';
+
+function pageCssFor(mode: PrintMode, size: string, cols: number): string {
+  const { w, h } = sizeDims(size);
+  if (mode === 'single-sticker') {
+    return `@page { size: ${w}mm ${h}mm; margin: 0; } .label-sheet{gap:0} .label-sheet .label-preview{page-break-after:avoid}`;
+  }
+  if (mode === 'a4') {
+    return `@page { size: A4 portrait; margin: 8mm; } .label-sheet{width:${cols * w + (cols - 1) * 2}mm}`;
+  }
+  return '';
 }
 
 export function LabelDialog({ products, settings, onClose }: { products: Product[]; settings: Settings; onClose: () => void }) {
@@ -108,22 +136,68 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
   const [qr, setQr] = useState(true);
   const [barcode, setBarcode] = useState(true);
   const [image, setImage] = useState(false);
+  const [mode, setMode] = useState<PrintMode>('sheet');
+  const [cols, setCols] = useState(3);
+  const [backSwap, setBackSwap] = useState(false); // true: old=kodlar, orqa=ma'lumot
   const [printing, setPrinting] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const first = products[0];
   const stage = useRef<HTMLDivElement>(null);
+  const { w: labelW, h: labelH } = sizeDims(size);
+  const totalLabels = products.length * copies;
+  const a4Cols = Math.max(1, Math.floor(194 / (labelW + 2)));
+  const shownCols = Math.min(cols, a4Cols);
+  const perPage = shownCols * Math.max(1, Math.floor(281 / (labelH + 2)));
+
   useEffect(() => {
     if (!printing) return;
     let alive = true;
-    const t = setTimeout(() => { if (stage.current) void printStaged(stage.current).finally(() => { if (alive) setPrinting(false); }); }, 50);
+    const t = setTimeout(() => {
+      if (stage.current) void printStaged(stage.current, pageCssFor(mode, size, shownCols)).finally(() => { if (alive) setPrinting(false); });
+    }, 50);
     return () => { alive = false; clearTimeout(t); };
-  }, [printing]);
+  }, [printing, mode, size, shownCols]);
+
+  const expanded = products.flatMap((p) => Array.from({ length: copies }, () => p));
+  const frontSide: Side = backSwap ? 'back' : 'front';
+  const backSide: Side = backSwap ? 'front' : 'back';
+
+  function renderSheet() {
+    if (mode === 'duplex') {
+      return (
+        <>
+          <div className="label-sheet">
+            {expanded.map((p, i) => <Label key={`f-${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={frontSide} />)}
+          </div>
+          <div className="label-sheet">
+            {expanded.map((p, i) => <Label key={`b-${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={backSide} />)}
+          </div>
+        </>
+      );
+    }
+    return (
+      <div className="label-sheet">
+        {expanded.map((p, i) => <Label key={`${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />)}
+      </div>
+    );
+  }
+
+  const pages = [expanded.slice(0, perPage), ...Array.from({ length: Math.max(0, Math.ceil(expanded.length / perPage) - 1) }, (_, i) => expanded.slice(perPage * (i + 1), perPage * (i + 2)))];
 
   return (
-    <Modal title="Mahsulot yorlig‘i" open onClose={onClose}>
+    <Modal title="Mahsulot yorlig‘i" open onClose={onClose} wide>
       <div className="form-grid">
+        <label>Chop etish rejimi
+          <select value={mode} onChange={(e) => setMode(e.target.value as PrintMode)}>
+            <option value="sheet">Oddiy (ketma-ket)</option>
+            <option value="a4">A4 varaq (ustunlar bilan)</option>
+            <option value="duplex">Ikki tomonlama (old/orqa)</option>
+            <option value="single-sticker">Bitta stiker (kichkina qog‘oz)</option>
+          </select>
+        </label>
         <label>Yorliq o‘lchami
           <select value={size} onChange={(e) => setSize(e.target.value)}>
-            {['40x30', '50x30', '58x40', '60x40'].map((s) => (
+            {LABEL_SIZES.map((s) => (
               <option key={s} value={s}>{s.replace('x', ' × ')} mm</option>
             ))}
           </select>
@@ -131,34 +205,84 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
         <label>Nusxalar soni
           <input type="number" min={1} max={100} value={copies} onChange={(e) => setCopies(Math.min(100, Math.max(1, Number(e.target.value))))} />
         </label>
+        {mode === 'a4' && (
+          <label>Ustunlar soni (A4: {a4Cols} tagacha)
+            <select value={shownCols} onChange={(e) => setCols(Number(e.target.value))}>
+              {Array.from({ length: a4Cols }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1} ustun</option>)}
+            </select>
+          </label>
+        )}
+        {mode === 'duplex' && (
+          <label className="checkbox-label full">
+            <input type="checkbox" checked={backSwap} onChange={(e) => setBackSwap(e.target.checked)} />
+            Orqa tomonni almashtirish (old tomonda kodlar, orqa tomonda ma'lumot)
+          </label>
+        )}
         <div className="label-toggles full">
           <label className="checkbox-label"><input type="checkbox" checked={qr} onChange={(e) => setQr(e.target.checked)} />QR kod</label>
           <label className="checkbox-label"><input type="checkbox" checked={barcode} onChange={(e) => setBarcode(e.target.checked)} />Shtrix kod</label>
           <label className="checkbox-label"><input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} />Mahsulot rasmi</label>
+          <label className="checkbox-label"><input type="checkbox" checked={showPreview} onChange={(e) => setShowPreview(e.target.checked)} />To‘liq preview</label>
         </div>
       </div>
-      {first && (
+
+      {first && !showPreview && (
         <div className="label-stage">
           <div className="label-stage-meta">
-            <span>{size.replace('x', ' × ')} mm · Termo yorliq</span>
+            <span>{size.replace('x', ' × ')} mm · {mode === 'single-sticker' ? 'Bitta stiker' : mode === 'a4' ? `A4 · ${shownCols} ustun` : mode === 'duplex' ? 'Old/orqa' : 'Termo yorliq'}</span>
             <span>1 : 1 ko‘rinish</span>
           </div>
-          <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />
+          <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={mode === 'duplex' ? frontSide : 'single'} />
         </div>
       )}
+
+      {first && showPreview && (
+        <div className="label-stage">
+          <div className="label-stage-meta">
+            <span>{mode === 'single-sticker' ? 'Bitta stiker' : mode === 'a4' ? `A4 · ${shownCols} ustun · ${perPage} ta/bet` : mode === 'duplex' ? 'Old/orqa (2 varaq)' : 'Ketma-ket'}</span>
+            <span>{expanded.length} ta yorliq</span>
+          </div>
+          {mode === 'a4' ? (
+            <div className="a4-preview">
+              {pages.map((page, pi) => (
+                <div key={pi} className="a4-page" style={{ ['--cols' as string]: shownCols }}>
+                  {page.map((p, i) => <Label key={`${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />)}
+                  {pi < pages.length - 1 && <div className="a4-page-break" />}
+                </div>
+              ))}
+            </div>
+          ) : mode === 'duplex' ? (
+            <div className="label-stage">
+              <div className="label-stage-meta"><span>Old tomon</span></div>
+              <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={frontSide} />
+              <div className="label-stage-meta"><span>Orqa tomon</span></div>
+              <Label product={first} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} side={backSide} />
+            </div>
+          ) : mode === 'single-sticker' ? (
+            <div className="label-stage">
+              <div className="label-stage-meta"><span>Har bir stiker alohida qog‘ozda</span></div>
+              <div className="label-sheet">
+                {expanded.slice(0, 6).map((p, i) => <Label key={i} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />)}
+              </div>
+              {expanded.length > 6 && <p className="form-note">…va yana {expanded.length - 6} ta</p>}
+            </div>
+          ) : (
+            <div className="label-sheet">
+              {expanded.slice(0, 12).map((p, i) => <Label key={i} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />)}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="form-actions">
         <Button variant="outline" onClick={onClose}>Yopish</Button>
         <Button onClick={() => setPrinting(true)} disabled={printing || (!qr && !barcode)}>
-          <Printer />{products.length * copies} ta yorliqni chop etish
+          <Printer />{mode === 'duplex' ? `${expanded.length} ta (old+orqa)` : `${totalLabels} ta yorliqni chop etish`}
         </Button>
       </div>
       {printing && createPortal(
-        <div className="print-region print-staging" ref={stage}>
-          <div className="label-sheet">
-            {products.flatMap((p) => Array.from({ length: copies }, (_, i) => (
-              <Label key={`${p.id}-${i}`} product={p} storeName={settings.name} size={size} qr={qr} barcode={barcode} image={image} />
-            )))}
-          </div>
+        <div className={`print-region print-staging mode-${mode}`} ref={stage}>
+          {renderSheet()}
         </div>,
         document.body
       )}
