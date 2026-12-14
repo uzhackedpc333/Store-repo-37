@@ -13,12 +13,14 @@ export function AuthPage({ change = false }: { change?: boolean }) {
  useEffect(() => {
   if (change) return;
   let active = true;
-  supabase.auth.getUser().then(async ({ data }) => {
-   if (!active || !data.user) return;
-   if (data.user.app_metadata['store_role'] === 'worker') { await navigate({ to: '/worker', replace: true }); return; }
-   const { data: owner } = await supabase.rpc('has_role', { _user_id: data.user.id, _role: 'superadmin' });
+  // getSession (local) — getUser (tarmoq) emas: login ekrani miltillamasdan yo'naltiradi.
+  supabase.auth.getSession().then(async ({ data }) => {
+   if (!active || !data.session?.user) return;
+   const user = data.session.user;
+   if (user.app_metadata['store_role'] === 'worker') { await navigate({ to: '/worker', replace: true }); return; }
+   const { data: owner } = await supabase.rpc('has_role', { _user_id: user.id, _role: 'superadmin' });
    if (!active || !owner) return;
-   await navigate({ to: data.user.app_metadata['must_change_password'] !== false ? '/change-password' : '/dashboard', replace: true });
+   await navigate({ to: user.app_metadata['must_change_password'] !== false ? '/change-password' : '/dashboard', replace: true });
   });
   return () => { active = false; };
  }, [change, navigate]);
