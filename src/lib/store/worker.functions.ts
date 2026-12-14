@@ -213,3 +213,12 @@ export const markOrderNotificationsRead = createServerFn({ method: 'POST' }).mid
   if (error) throw new Error(error.message);
   return { ok: true };
 });
+
+// SAYTNI TO'LIQ RESET (faqat superadmin) — barcha tarix o'chadi.
+export const resetAll = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await assertOwner(context);
+  const client = context.supabase as unknown as RpcClient;
+  const { data: result, error } = await client.rpc('store_reset_all');
+  if (error) throw new Error(error.message);
+  return result as { ok: boolean } | null;
+});

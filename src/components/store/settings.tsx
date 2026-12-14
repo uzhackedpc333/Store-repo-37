@@ -3,10 +3,10 @@ import { applyAppearance, clampFontScale, DEFAULT_FONT_SCALE, FONT_SCALES, MAX_F
 import { LANGUAGES, setLanguage, useLanguage, useT } from '@/lib/store/i18n';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Languages, Eye, EyeOff, X } from 'lucide-react';
+import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Languages, Eye, EyeOff, X, TriangleAlert, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { ownerProfileQuery, storeQuery, useStoreAction, useUpdateOwnerProfile } from '@/lib/store/queries';
+import { ownerProfileQuery, storeQuery, useResetAll, useStoreAction, useUpdateOwnerProfile } from '@/lib/store/queries';
 import { changeOwnerPassword } from '@/lib/store/store.functions';
 import { supabase } from '@/integrations/supabase/client';
 import { Modal, PageHeading, SubmitButton, numberValue, textValue } from './common';
@@ -17,9 +17,12 @@ export function SettingsPage({ email }: { email: string }) {
   const action = useStoreAction();
   const saveProfile = useUpdateOwnerProfile();
   const updatePassword = useServerFn(changeOwnerPassword);
+  const resetAll = useResetAll();
   const [newCategory, setNewCategory] = useState('');
   const [pwPending, setPwPending] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetWord, setResetWord] = useState('');
 
   const s = data.settings;
   const [theme, setTheme] = useState<ThemeMode>('dark');
@@ -283,8 +286,54 @@ export function SettingsPage({ email }: { email: string }) {
               </div>
             </form>
           </section>
+
+          <section className="panel panel-body danger-zone">
+            <div className="section-top">
+              <div>
+                <h2 className="flex items-center gap-2"><TriangleAlert size={16} /> Xavfli zona</h2>
+                <p className="muted text-xs mt-1">Saytni boshidan boshlash — barcha tarix o‘chiriladi</p>
+              </div>
+            </div>
+            <p className="form-note mb-3">
+              Reset bosilsa: mahsulotlar, sotuvlar, qarzlar, ombor harakatlari, kassa, buyurtmalar, mijozlar,
+              ta’minotchilar, kategoriyalar va bildirishnomalar — hammasi o‘chiriladi. Do‘kon sozlamalari
+              standartga qaytadi. Hisobingiz va ishchi akkauntlaringiz qoladi. <strong>Bu amalni qaytarib bo‘lmaydi.</strong>
+            </p>
+            <Button type="button" variant="destructive" onClick={() => { setResetWord(''); setResetOpen(true); }}>
+              <Trash2 /> Saytni reset qilish
+            </Button>
+          </section>
         </div>
       </div>
+
+      {resetOpen && (
+        <Modal title="Saytni reset qilasizmi?" open onClose={() => { if (!resetAll.isPending) setResetOpen(false); }}>
+          <div className="error-text" role="alert" style={{ marginBottom: 14 }}>
+            <strong>Diqqat!</strong> Barcha tarix va ma’lumotlar o‘chib ketadi — mahsulotlar, sotuvlar, qarzlar,
+            ombor, kassa, buyurtmalar, mijozlar. Sayt yangidek bo‘lib qoladi. Bu amalni qaytarib bo‘lmaydi.
+          </div>
+          <p className="form-note mb-3">Davom etish uchun quyidagi maydonga <strong className="mono">RESET</strong> deb yozing:</p>
+          <input
+            value={resetWord}
+            onChange={(e) => setResetWord(e.target.value)}
+            placeholder="RESET"
+            aria-label="Tasdiqlash so‘zi"
+            autoComplete="off"
+            style={{ textTransform: 'uppercase' }}
+          />
+          <div className="form-actions">
+            <Button type="button" variant="outline" onClick={() => setResetOpen(false)} disabled={resetAll.isPending}>Bekor qilish</Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={resetWord.trim().toUpperCase() !== 'RESET' || resetAll.isPending}
+              onClick={async () => { try { await resetAll.mutateAsync(); setResetOpen(false); } catch {} }}
+            >
+              <Trash2 /> Ha, reset qil
+            </Button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

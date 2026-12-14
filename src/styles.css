@@ -328,3 +328,7 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .workspace .filter-bar select{flex:1 1 140px;min-width:0}
   .workspace .search-field{min-width:0}
 }
+
+/* Settings: xavfli zona */
+.danger-zone{border-color:color-mix(in oklch,var(--destructive) 45%,var(--border))}
+.danger-zone h2{color:var(--destructive)}

@@ -392,3 +392,46 @@ REVOKE EXECUTE ON FUNCTION public.store_order_notifications() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.store_order_notifications() TO authenticated;
 REVOKE EXECUTE ON FUNCTION public.store_mark_order_notifications_read(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.store_mark_order_notifications_read(uuid) TO authenticated;
+
+-- SAYTNI TO'LIQ RESET QILISH (faqat superadmin).
+-- Barcha operatsion tarix o'chiriladi, do'kon sozlamalari standartga qaytadi.
+-- Qaytarib bo'lmaydi — audit_logs ga yozuv qoladi.
+CREATE OR REPLACE FUNCTION public.store_reset_all() RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  result jsonb;
+BEGIN
+  PERFORM public.assert_store_owner();
+  EXECUTE 'TRUNCATE TABLE
+    public.order_notifications,
+    public.pending_items,
+    public.pending_orders,
+    public.notifications,
+    public.inventory_movements,
+    public.debt_payments,
+    public.debt_records,
+    public.cash_transactions,
+    public.supplier_payments,
+    public.purchase_items,
+    public.purchases,
+    public.sale_items,
+    public.sales,
+    public.suppliers,
+    public.customers,
+    public.products,
+    public.categories,
+    public.daily_reports
+    RESTART IDENTITY CASCADE';
+  UPDATE public.store_settings SET
+    name = 'STORE CONTROL', address = '', phone = '', min_stock = 5, label_size = '50x30',
+    units = ARRAY['Dona','Kg','Gram','Litr','Metr','Pachka','Quti','Qop'],
+    expense_categories = ARRAY['Ijara','Elektr','Transport','Ish haqi','Ta’mirlash','Boshqa']
+  WHERE id = true;
+  INSERT INTO audit_logs(action, actor_id, after_data)
+  VALUES ('reset_all', auth.uid(), jsonb_build_object('at', now()));
+  result := jsonb_build_object('ok', true, 'at', now());
+  RETURN result;
+END $$;
+
+REVOKE EXECUTE ON FUNCTION public.store_reset_all() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.store_reset_all() TO authenticated;
