@@ -14,7 +14,7 @@ const STYLE_KEY = 'sc-dashboard-style';
 export type DashboardStyle = 'full' | 'compact';
 export const DASHBOARD_STYLES: { value: DashboardStyle; label: string; hint: string }[] = [
   { value: 'full', label: 'To‘liq', hint: 'Hozirgi dashboard — hamma bo‘limlar bilan' },
-  { value: 'compact', label: 'Ixcham', hint: 'Ko‘p sotilganlar, ombor harakatlari va skaner yashiriladi' },
+  { value: 'compact', label: 'Ixcham', hint: 'Ko‘p sotilganlar va ombor harakatlari yashiriladi' },
 ];
 export function readDashboardStyle(): DashboardStyle {
   if (typeof window === 'undefined') return 'full';
