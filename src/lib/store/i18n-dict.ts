@@ -2453,5 +2453,97 @@ export const UI_PATTERNS: Record<string, [string, string]> = {
 "buyurtmasini bekor qilasizmi? Omborga tegilmaydi, yozuv tarixda qoladi.": [
 "заказ отменить? Склад не затрагивается, запись останется в истории.",
 "cancel this order? Stock is untouched, the record stays in history."
+],
+"Qarz yozildi": [
+"Долг записан",
+"Debt recorded"
+],
+"Qarz kechirildi": [
+"Долг списан",
+"Debt written off"
+],
+"Ishchi buyurtmasi keldi": [
+"Поступил заказ от сотрудника",
+"Worker order arrived"
+],
+"Buyurtma sotildi": [
+"Заказ продан",
+"Order sold"
+],
+"Buyurtma bekor qilindi": [
+"Заказ отменён",
+"Order cancelled"
+],
+"Sotuv tasdiqlandi": [
+"Продажа подтверждена",
+"Sale confirmed"
+],
+"Sotuv bekor qilindi": [
+"Продажа отменена",
+"Sale cancelled"
+],
+"Mahsulot o‘chirildi": [
+"Товар удалён",
+"Product deleted"
+],
+"Sayt reset qilindi": [
+"Сайт сброшен",
+"Site reset"
+],
+"Buyurtmalar": [
+"Заказы",
+"Orders"
+],
+"Qarzlar": [
+"Долги",
+"Debts"
+],
+"Boshqalar": [
+"Прочее",
+"Other"
+],
+"Tarix to‘liq saqlanadi": [
+"История хранится полностью",
+"Full history is kept"
+],
+"Bugun": [
+"Сегодня",
+"Today"
+],
+"Bugungi amallar soni": [
+"Число действий за сегодня",
+"Actions today"
+],
+"Maydon": [
+"Поле",
+"Field"
+],
+"Avval": [
+"Было",
+"Before"
+],
+"Keyin": [
+"Стало",
+"After"
+],
+"Ma’lumot": [
+"Информация",
+"Details"
+],
+"To‘liq ma’lumot (xom JSON)": [
+"Полные данные (сырой JSON)",
+"Full data (raw JSON)"
+],
+"Yangi holat": [
+"Новое состояние",
+"New state"
+],
+"Tizimda bajarilgan barcha muhim amallar — kim, qachon va nima o‘zgardi.": [
+"Все важные действия в системе — кто, когда и что изменилось.",
+"All important actions in the system — who, when and what changed."
+],
+"Amal, foydalanuvchi yoki yozuv ID...": [
+"Действие, пользователь или ID записи...",
+"Action, user or record ID..."
 ]
 };
