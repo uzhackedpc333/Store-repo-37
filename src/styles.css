@@ -478,3 +478,30 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .compact-report-totals{grid-template-columns:repeat(2,1fr)}
   .compact-report-controls .segment{width:100%;overflow-x:auto}
 }
+
+/* Ixcham hisobot: KPI + taqqoslash + to'lov ulushi */
+.compact-report-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px 12px}
+.compact-kpi{display:grid;gap:4px;background:var(--secondary);border-radius:10px;padding:12px 14px}
+.compact-kpi>span{font-size:10px;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.5px}
+.compact-kpi-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.compact-kpi-row strong{font-size:16px;font-variant-numeric:tabular-nums}
+.delta{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+.delta.up{background:color-mix(in oklch,var(--primary) 14%,transparent);color:var(--primary)}
+.delta.down{background:color-mix(in oklch,var(--destructive) 12%,transparent);color:var(--destructive)}
+.delta.flat{background:var(--secondary);color:var(--muted-foreground)}
+.compact-report-split{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;padding:14px 16px;border-top:1px solid var(--border)}
+.compact-report-split h4{font-size:12px;margin:0 0 8px}
+.pay-row{display:grid;grid-template-columns:52px 1fr 92px 36px;align-items:center;gap:8px;font-size:11px;padding:3px 0}
+.pay-bar{height:8px;background:var(--secondary);border-radius:999px;overflow:hidden}
+.pay-bar i{display:block;height:100%;border-radius:999px}
+.pay-cash{background:var(--primary)}
+.pay-card{background:var(--info)}
+.pay-debt{background:var(--warning)}
+.compact-best{display:grid;gap:3px;align-content:start}
+.compact-best strong{font-size:15px}
+.compact-best span{font-size:11px}
+@media(max-width:720px){
+  .compact-report-kpis{grid-template-columns:repeat(2,1fr)}
+  .compact-report-split{grid-template-columns:1fr}
+  .pay-row{grid-template-columns:44px 1fr 76px 32px}
+}
