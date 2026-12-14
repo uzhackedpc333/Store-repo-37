@@ -246,7 +246,7 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
       {camera && <CameraDialog onScan={scan} onClose={() => setCamera(false)} />}
 
       {qtyProduct && (
-        <Modal title="Nechta oladi?" open onClose={() => { setQtyProduct(null); input.current?.focus(); }}>
+        <Modal title="Nechta oladi?" open lock onClose={() => { setQtyProduct(null); input.current?.focus(); }}>
           <div className="qty-pick">
             <div className="qty-pick-info">
               <strong>{qtyProduct.name}</strong>
