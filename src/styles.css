@@ -390,3 +390,14 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 .wo-card-total-row strong{font-size:22px;font-weight:800}
 .wo-card-total-row small{font-size:12px;font-weight:600;color:var(--muted-foreground)}
 @media(max-width:720px){.wo-card-total-row strong{font-size:20px}}
+
+/* Ixcham dashboard: grafik kengayadi, buyurtmalar kartasi */
+.chart-row--compact{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+.dashboard-bottom--compact{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.compact-pending{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.compact-pending>div{flex:1;min-width:0}
+.compact-pending strong{display:block;font-size:13px}
+.compact-pending small{font-size:11px}
+@media(max-width:720px){
+  .chart-row--compact,.dashboard-bottom--compact{grid-template-columns:1fr}
+}
