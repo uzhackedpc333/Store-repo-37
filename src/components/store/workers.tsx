@@ -144,9 +144,17 @@ export function WorkersPage() {
         <section className="panel"><Empty title="Hali ishchilar yo‘q" text="Birinchi ishchini qo‘shish uchun “Ishchi qo'shish” tugmasini bosing." /></section>
       )}
 
-      <p className="form-note mt-3">
-        Ishchi faqat buyurtma yig‘ish sahifasini ko‘radi. Login — username (masalan <span className="mono">ishchi1</span>) yoki to‘liq email. Parolni siz belgilaysiz.
-      </p>
+      <section className="panel workers-help">
+        <div className="table-title"><h2>Qanday ishlaydi?</h2></div>
+        <div className="workers-help-grid">
+          <div><strong>1 · Akkaunt yarating</strong><p className="muted">Login (username yoki email), parol va ism yozing — ishchi shu bilan kiradi.</p></div>
+          <div><strong>2 · Ishchi buyurtma yig‘adi</strong><p className="muted">Faqat “+” tugmasi, skaner va miqdor tanlash — boshqa sahifalarni ko‘rmaydi.</p></div>
+          <div><strong>3 · Siz tasdiqlaysiz</strong><p className="muted">“Yangi buyurtmalar”dan “Sotildi” bossangiz — ombor tushadi, pul yoziladi, chek chiqadi.</p></div>
+        </div>
+        <p className="form-note">
+          Ishchi faqat buyurtma yig‘ish sahifasini ko‘radi. Login — username (masalan <span className="mono">ishchi1</span>) yoki to‘liq email. Parolni siz belgilaysiz.
+        </p>
+      </section>
 
       {creating && (
         <Modal title="Yangi ishchi" open onClose={() => { if (!createWorker.isPending) setCreating(false); }}>

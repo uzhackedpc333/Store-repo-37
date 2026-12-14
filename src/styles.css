@@ -526,3 +526,14 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .workers-grid{grid-template-columns:1fr}
   .worker-card-actions button{min-height:44px}
 }
+
+/* Ishchilar: to'liq kenglik, bo'sh joy yo'q */
+.workers-stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+.workers-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.workers-help{margin-top:16px}
+.workers-help-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 19px 6px}
+.workers-help-grid>div{display:grid;gap:4px;background:var(--secondary);border-radius:10px;padding:14px}
+.workers-help-grid strong{font-size:12.5px}
+.workers-help-grid p{font-size:11.5px;margin:0;line-height:1.6}
+.workers-help .form-note{padding:0 19px 16px}
+@media(max-width:900px){.workers-help-grid{grid-template-columns:1fr}}
