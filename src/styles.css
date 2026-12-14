@@ -465,3 +465,16 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .audit-row{padding:11px 12px;gap:10px}
   .audit-badge{display:none}
 }
+
+/* Ixcham dashboard hisobot paneli */
+.compact-report{margin-top:16px}
+.compact-report-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 16px 12px}
+.compact-report-chart{padding:0 8px}
+.compact-report-totals{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-top:1px solid var(--border)}
+.compact-report-totals>div{background:var(--card);padding:12px 14px;display:grid;gap:3px}
+.compact-report-totals span{font-size:10px;color:var(--muted-foreground)}
+.compact-report-totals strong{font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:720px){
+  .compact-report-totals{grid-template-columns:repeat(2,1fr)}
+  .compact-report-controls .segment{width:100%;overflow-x:auto}
+}

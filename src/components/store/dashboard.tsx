@@ -8,6 +8,7 @@ import { localDate, money, quantity, dateTime, timeAgo, exportCSV } from '@/lib/
 import { readDashboardStyle } from '@/lib/store/appearance';
 import { DateControl, PageHeading, Empty, StockBadge, ProductThumb } from './common';
 import { SalesChart, PaymentChart } from './charts';
+import { CompactReport } from './compact-report';
 
 export function Dashboard() {
   const { data: profile } = useSuspenseQuery(ownerProfileQuery());
@@ -157,6 +158,8 @@ export function Dashboard() {
               )) : <Empty title="Zaxira bo‘yicha ogohlantirish yo‘q" />}
             </section>
           </div>
+
+          <CompactReport />
         </>
       ) : (
         <>

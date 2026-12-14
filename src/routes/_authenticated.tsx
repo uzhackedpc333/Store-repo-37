@@ -72,7 +72,7 @@ function Layout() {
   const unreadOrders = orderNotifs?.filter((n) => !n.read_at).length ?? 0;
   const dashStyle = readDashboardStyle();
   const compact = dashStyle === 'compact';
-  const visibleSecondary = compact ? secondaryNav.filter((n) => n.to !== '/suppliers' && n.to !== '/notifications') : secondaryNav;
+  const visibleSecondary = compact ? secondaryNav.filter((n) => n.to !== '/suppliers' && n.to !== '/notifications' && n.to !== '/reports') : secondaryNav;
   const [notifOpen, setNotifOpen] = useState(false);
   const totalUnread = (store?.metrics.unread ?? 0) + unreadOrders;
 
