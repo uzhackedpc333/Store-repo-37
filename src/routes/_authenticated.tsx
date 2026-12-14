@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { orderNotificationsQuery, ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
 import { money, quantity } from "@/lib/store/domain";
 import { useT } from "@/lib/store/i18n";
+import { readDashboardStyle } from "@/lib/store/appearance";
 
 const primaryNav = [
   { to: "/dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
@@ -71,6 +72,10 @@ function Layout() {
   const { data: pending } = useQuery({ ...pendingSalesQuery(), enabled: pathname !== "/worker" });
   const { data: orderNotifs } = useQuery({ ...orderNotificationsQuery(), enabled: pathname !== "/worker" });
   const unreadOrders = orderNotifs?.filter((n) => !n.read_at).length ?? 0;
+  // Ixcham uslubda Skaner bo'limi menyudan tushiriladi.
+  const dashStyle = readDashboardStyle();
+  const visiblePrimary = dashStyle === 'compact' ? primaryNav.filter((n) => n.to !== '/scanner') : primaryNav;
+  const visibleMobile = dashStyle === 'compact' ? mobileNav.filter((n) => n.to !== '/scanner') : mobileNav;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -117,7 +122,7 @@ function Layout() {
         </div>
         <div className="nav-label">{t("ASOSIY")}</div>
         <nav>
-          {primaryNav.map(({ to, label, icon: Icon }) => (
+          {visiblePrimary.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={() => setOpen(false)}>
               <Icon />{t(label)}
             </Link>
@@ -169,7 +174,7 @@ function Layout() {
         <Outlet />
       </div>
       <nav className="mobile-bottom" aria-label="Tezkor menyu">
-        {mobileNav.map(({ to, label, icon: Icon }) => (
+        {visibleMobile.map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to} activeProps={{ className: "active" }}>
             <Icon />{t(label)}
           </Link>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { applyAppearance, clampFontScale, DEFAULT_FONT_SCALE, FONT_SCALES, MAX_FONT_SCALE, MIN_FONT_SCALE, previewFontScale, readAppearance, type ThemeMode } from '@/lib/store/appearance';
+import { applyAppearance, applyDashboardStyle, clampFontScale, DASHBOARD_STYLES, DEFAULT_FONT_SCALE, FONT_SCALES, MAX_FONT_SCALE, MIN_FONT_SCALE, previewFontScale, readAppearance, readDashboardStyle, type DashboardStyle, type ThemeMode } from '@/lib/store/appearance';
 import { LANGUAGES, setLanguage, useLanguage, useT } from '@/lib/store/i18n';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -27,7 +27,8 @@ export function SettingsPage({ email }: { email: string }) {
   const s = data.settings;
   const [theme, setTheme] = useState<ThemeMode>('dark');
   const [fontScale, setFontScale] = useState(DEFAULT_FONT_SCALE);
-  useEffect(() => { const a = readAppearance(); setTheme(a.theme); setFontScale(a.fontScale); }, []);
+  const [dashStyle, setDashStyle] = useState<DashboardStyle>('full');
+  useEffect(() => { const a = readAppearance(); setTheme(a.theme); setFontScale(a.fontScale); setDashStyle(readDashboardStyle()); }, []);
   function updateAppearance(t: ThemeMode, f: number) { setTheme(t); setFontScale(f); applyAppearance(t, f); }
   const lang = useLanguage();
   const tr = useT();
@@ -192,6 +193,15 @@ export function SettingsPage({ email }: { email: string }) {
                   <Button type="button" variant="outline" size="sm" className={theme === 'dark' ? 'selected' : ''} onClick={() => updateAppearance('dark', fontScale)}><Moon />{tr('Qorong‘i')}</Button>
                   <Button type="button" variant="outline" size="sm" className={theme === 'light' ? 'selected' : ''} onClick={() => updateAppearance('light', fontScale)}><Sun />{tr('Yorug‘ (oq)')}</Button>
                 </div>
+              </div>
+              <div className="grid gap-2">
+                <span className="muted text-xs">{tr('Dizayn uslubi')}</span>
+                <div className="appearance-options">
+                  {DASHBOARD_STYLES.map((st) => (
+                    <Button key={st.value} type="button" variant="outline" size="sm" className={dashStyle === st.value ? 'selected' : ''} onClick={() => { setDashStyle(st.value); applyDashboardStyle(st.value); window.location.reload(); }}>{st.label}</Button>
+                  ))}
+                </div>
+                <span className="muted text-xs">{DASHBOARD_STYLES.find((st) => st.value === dashStyle)?.hint}</span>
               </div>
               <div className="grid gap-2">
                 <span className="muted text-xs">{tr('Shrift o‘lchami')}: {Math.round(shownScale * 100)}%</span>

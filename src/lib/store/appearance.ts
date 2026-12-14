@@ -7,6 +7,24 @@ export const MAX_FONT_SCALE = 2;
 export function clampFontScale(n: number) { if (!Number.isFinite(n)) return DEFAULT_FONT_SCALE; return Math.min(MAX_FONT_SCALE, Math.max(MIN_FONT_SCALE, Math.round(n * 100) / 100)); }
 const THEME_KEY = 'sc-theme';
 const FONT_KEY = 'sc-font-scale';
+const STYLE_KEY = 'sc-dashboard-style';
+
+/** Dizayn uslubi: 'full' — hozirgi to'liq dashboard; 'compact' — qisqartirilgan
+ *  (ko'p sotilganlar, so'nggi ombor harakatlari va skaner bo'limi yashiriladi). */
+export type DashboardStyle = 'full' | 'compact';
+export const DASHBOARD_STYLES: { value: DashboardStyle; label: string; hint: string }[] = [
+  { value: 'full', label: 'To‘liq', hint: 'Hozirgi dashboard — hamma bo‘limlar bilan' },
+  { value: 'compact', label: 'Ixcham', hint: 'Ko‘p sotilganlar, ombor harakatlari va skaner yashiriladi' },
+];
+export function readDashboardStyle(): DashboardStyle {
+  if (typeof window === 'undefined') return 'full';
+  return localStorage.getItem(STYLE_KEY) === 'compact' ? 'compact' : 'full';
+}
+export function applyDashboardStyle(style: DashboardStyle) {
+  try { localStorage.setItem(STYLE_KEY, style); } catch {}
+  document.documentElement.classList.toggle('style-compact', style === 'compact');
+  document.documentElement.classList.toggle('style-full', style !== 'compact');
+}
 
 export function readAppearance(): { theme: ThemeMode; fontScale: number } {
   if (typeof window === 'undefined') return { theme: 'dark', fontScale: DEFAULT_FONT_SCALE };
@@ -29,4 +47,4 @@ export function previewFontScale(fontScale: number) {
   document.documentElement.style.setProperty('--app-zoom', String(clampFontScale(fontScale)));
 }
 
-export const appearanceBootScript = `try{var t=localStorage.getItem('${THEME_KEY}');var f=Number(localStorage.getItem('${FONT_KEY}'))||1;f=Math.min(2,Math.max(0.5,f));var l=localStorage.getItem('sc-lang');if(l)document.documentElement.lang=l;var r=document.documentElement;if(t==='light'){r.classList.add('light')}else{r.classList.add('dark')}r.style.setProperty('--app-zoom',String(f))}catch(e){}`;
+export const appearanceBootScript = `try{var t=localStorage.getItem('${THEME_KEY}');var f=Number(localStorage.getItem('${FONT_KEY}'))||1;f=Math.min(2,Math.max(0.5,f));var l=localStorage.getItem('sc-lang');if(l)document.documentElement.lang=l;var r=document.documentElement;if(t==='light'){r.classList.add('light')}else{r.classList.add('dark')}r.style.setProperty('--app-zoom',String(f));if(localStorage.getItem('${STYLE_KEY}')==='compact'){r.classList.add('style-compact')}else{r.classList.add('style-full')}}catch(e){}`;
