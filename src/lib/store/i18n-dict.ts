@@ -2413,5 +2413,45 @@ export const UI_PATTERNS: Record<string, [string, string]> = {
 "Tasdiqlash so‘zi": [
 "Подтверждающее слово",
 "Confirmation word"
+],
+"Kutilmoqda": [
+"Ожидает",
+"Pending"
+],
+"Ishchi:": [
+"Сотрудник:",
+"Worker:"
+],
+"Sotildi": [
+"Продано",
+"Sold"
+],
+"Mijoz ism-familiya (qarz uchun)": [
+"Имя и фамилия клиента (для долга)",
+"Customer full name (for debt)"
+],
+"Tasdiqlanganda mahsulotlar ombordan tushadi va sotuv yakunlanadi.": [
+"При подтверждении товары спишутся со склада и продажа завершится.",
+"On confirmation, products leave the warehouse and the sale completes."
+],
+"Ishchilar yuborgan buyurtmalar. “Sotildi” bosilsa mahsulot ombordan tushadi va pul yoziladi.": [
+"Заказы, отправленные сотрудниками. При нажатии «Продано» товар спишется со склада и запишется оплата.",
+"Orders sent by workers. Pressing “Sold” removes stock and records payment."
+],
+"Kutilayotgan buyurtmalar yo‘q": [
+"Нет ожидающих заказов",
+"No pending orders"
+],
+"Ismsiz mijoz": [
+"Анонимный клиент",
+"Unnamed customer"
+],
+"Sotildi deb tasdiqlash": [
+"Подтвердить продажу",
+"Confirm sale"
+],
+"buyurtmasini bekor qilasizmi? Omborga tegilmaydi, yozuv tarixda qoladi.": [
+"заказ отменить? Склад не затрагивается, запись останется в истории.",
+"cancel this order? Stock is untouched, the record stays in history."
 ]
 };
