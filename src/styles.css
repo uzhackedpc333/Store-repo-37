@@ -357,3 +357,18 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .print-region .receipt-preview{max-width:80mm;padding:4mm 3mm}
   .print-region .receipt-logo{background:var(--print-foreground);color:var(--print-background)}
 }
+
+/* Ishchi: skanerdan keyin miqdor tanlash */
+.qty-pick{display:grid;gap:14px}
+.qty-pick-info{text-align:center}
+.qty-pick-info strong{font-size:18px}
+.qty-pick-controls{display:flex;align-items:center;justify-content:center;gap:10px}
+.qty-pick-btn{width:52px;height:52px;border-radius:12px;flex:0 0 auto}
+.qty-pick-field{display:flex;align-items:center;gap:6px;flex:1;max-width:180px}
+.qty-pick-field input{flex:1;min-width:0;text-align:center;font-size:20px;font-weight:700;height:52px}
+.qty-pick-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:10px;border-top:1px dashed var(--border)}
+.qty-pick-total strong{font-size:20px}
+@media(max-width:720px){
+  .qty-pick-btn{width:56px;height:56px}
+  .qty-pick-field input{height:56px;font-size:22px}
+}

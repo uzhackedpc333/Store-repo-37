@@ -27,6 +27,9 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
   const [search, setSearch] = useState('');
   const [camera, setCamera] = useState(false);
   const [key, setKey] = useState(() => crypto.randomUUID());
+  // Skanerdan keyin: kamera yopiladi, miqdor tanlash oynasi chiqadi.
+  const [qtyProduct, setQtyProduct] = useState<WorkerProduct | null>(null);
+  const [qtyValue, setQtyValue] = useState(1);
 
   const items = cart.flatMap((i) => {
     const p = products.find((v) => v.id === i.product_id);
@@ -68,9 +71,42 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
 
   function scan(value: string) {
     const p = scannedProduct(products.map((x) => ({ ...x, archived: false })), value);
-    if (p) { playScanBeep(); add(p.id); }
-    else toast.error('Mahsulot topilmadi');
+    if (p) {
+      playScanBeep();
+      setCamera(false); // QR/barcode oynasi yopiladi
+      const current = cart.find((i) => i.product_id === p.id)?.quantity ?? 0;
+      setQtyProduct(p);
+      setQtyValue(Math.min(p.stock, current + 1) || 1);
+    } else {
+      toast.error('Mahsulot topilmadi');
+      setCamera(false);
+    }
     setCode(''); input.current?.focus();
+  }
+
+  function confirmQty() {
+    if (!qtyProduct) return;
+    const qty = Math.round(Number(qtyValue) * 1000) / 1000;
+    try {
+      cartQuantity(0, qty, qtyProduct.stock);
+    } catch {
+      toast.error('Omborda yetarli mahsulot yo‘q');
+      return;
+    }
+    if (qty <= 0) { toast.error('Miqdorni kiriting'); return; }
+    setCart((old) => old.some((i) => i.product_id === qtyProduct.id)
+      ? old.map((i) => i.product_id === qtyProduct.id ? { ...i, quantity: qty } : i)
+      : [...old, { product_id: qtyProduct.id, quantity: qty }]);
+    toast.success(`${qtyProduct.name} — ${quantity(qty)} ${qtyProduct.unit.toLowerCase()} qo'shildi`);
+    setQtyProduct(null);
+    input.current?.focus();
+  }
+
+  function bumpQty(delta: number) {
+    if (!qtyProduct) return;
+    const isWhole = Number.isInteger(qtyProduct.stock) && qtyProduct.unit.toLowerCase() !== 'kg' && qtyProduct.unit.toLowerCase() !== 'gram' && qtyProduct.unit.toLowerCase() !== 'litr';
+    const next = isWhole ? Math.max(0, Math.round((qtyValue + delta) * 1000) / 1000) : Math.max(0, Math.round((qtyValue + delta * 0.5) * 1000) / 1000);
+    setQtyValue(Math.min(next, qtyProduct.stock));
   }
 
   function changeQty(id: string, next: number) {
@@ -208,6 +244,41 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
         </Modal>
       )}
       {camera && <CameraDialog onScan={scan} onClose={() => setCamera(false)} />}
+
+      {qtyProduct && (
+        <Modal title="Nechta oladi?" open onClose={() => { setQtyProduct(null); input.current?.focus(); }}>
+          <div className="qty-pick">
+            <div className="qty-pick-info">
+              <strong>{qtyProduct.name}</strong>
+              <div className="muted text-xs mt-1">
+                {money(qtyProduct.selling_price)} so‘m / {qtyProduct.unit.toLowerCase()} · Omborda {quantity(qtyProduct.stock)} {qtyProduct.unit.toLowerCase()}
+              </div>
+            </div>
+            <div className="qty-pick-controls">
+              <Button type="button" variant="outline" size="icon" className="qty-pick-btn" aria-label="Kamaytirish" onClick={() => bumpQty(-1)}><Minus size={22} /></Button>
+              <div className="qty-pick-field">
+                <input
+                  aria-label="Miqdori"
+                  type="number" min={0} max={qtyProduct.stock} step="0.001" autoFocus
+                  value={qtyValue}
+                  onChange={(e) => setQtyValue(Number(e.target.value))}
+                  onFocus={(e) => e.target.select()}
+                />
+                <span className="muted text-xs">{qtyProduct.unit.toLowerCase()}</span>
+              </div>
+              <Button type="button" variant="outline" size="icon" className="qty-pick-btn" aria-label="Oshirish" onClick={() => bumpQty(1)}><Plus size={22} /></Button>
+            </div>
+            <div className="qty-pick-total">
+              <span>Jami</span>
+              <strong>{money((Number(qtyValue) || 0) * qtyProduct.selling_price)} so‘m</strong>
+            </div>
+          </div>
+          <div className="form-actions">
+            <Button type="button" variant="outline" onClick={() => { setQtyProduct(null); input.current?.focus(); }}><X />Bekor qilish</Button>
+            <Button type="button" onClick={confirmQty}><Check />Qo‘shish</Button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }
