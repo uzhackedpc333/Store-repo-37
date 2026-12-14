@@ -1,6 +1,5 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { LogOut, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/store/brand";
 import { WorkerPage } from "@/components/store/worker";
@@ -41,14 +40,6 @@ function WorkerRoute() {
   const { email } = Route.useRouteContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [openSignal, setOpenSignal] = useState(0);
-
-  // Mobil pastki paneldan "+" bosilsa forma ochiladi.
-  useEffect(() => {
-    const handler = () => setOpenSignal((n) => n + 1);
-    window.addEventListener("worker:open-new", handler);
-    return () => window.removeEventListener("worker:open-new", handler);
-  }, []);
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -67,13 +58,8 @@ function WorkerRoute() {
         </Button>
       </header>
       <main className="page worker-page">
-        <WorkerPage openSignal={openSignal} />
+        <WorkerPage />
       </main>
-      <nav className="worker-bottombar" aria-label="Ishchi amallari">
-        <Button type="button" className="worker-add-btn" onClick={() => setOpenSignal((n) => n + 1)}>
-          <Plus size={26} /> Yangi buyurtma
-        </Button>
-      </nav>
     </div>
   );
 }

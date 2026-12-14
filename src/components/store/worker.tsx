@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, Minus, Plus, ScanLine, Search, Trash2, X, Check } from 'lucide-react';
+import { Camera, Minus, Plus, ScanLine, Search, Trash2, X, Check, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { myOrdersQuery, usePrepareSale, workerProductsQuery } from '@/lib/store/queries';
 import { cartQuantity, money, playScanBeep, quantity, dateTime } from '@/lib/store/domain';
@@ -27,6 +27,7 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
   const [search, setSearch] = useState('');
   const [camera, setCamera] = useState(false);
   const [key, setKey] = useState(() => crypto.randomUUID());
+  const [showHistory, setShowHistory] = useState(false);
   // Skanerdan keyin: kamera yopiladi, miqdor tanlash oynasi chiqadi.
   const [qtyProduct, setQtyProduct] = useState<WorkerProduct | null>(null);
   const [qtyValue, setQtyValue] = useState(1);
@@ -132,14 +133,29 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
     } catch { /* toast mutationda */ }
   }
 
+  const pendingOrders = orders.filter((o) => o.status === 'pending');
+  const doneOrders = orders.filter((o) => o.status !== 'pending');
+
   return (
     <>
       <PageHeading title="Buyurtma yig'ish" subtitle="Yangi buyurtma yarating, mahsulotlarni skanerlab qo'shing va tamomlang." />
 
-      <h2 className="worker-orders-title">Mening buyurtmalarim</h2>
-      {orders.length ? (
+      <Button type="button" className="worker-add-btn worker-add-top" onClick={() => { setOpen(true); resetForm(); }}>
+        <Plus size={26} /> Yangi buyurtma
+      </Button>
+
+      <div className="worker-section-head">
+        <h2>Kutilayotgan buyurtmalar</h2>
+        {doneOrders.length > 0 && (
+          <Button type="button" variant="outline" size="sm" onClick={() => setShowHistory(true)}>
+            <History size={14} /> Tarix ({doneOrders.length})
+          </Button>
+        )}
+      </div>
+
+      {pendingOrders.length ? (
         <div className="wo-list">
-          {orders.map((o) => (
+          {pendingOrders.map((o) => (
             <article key={o.id} className="panel wo-card">
               <div className="wo-card-head">
                 <div>
@@ -165,15 +181,50 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
 
               <div className="wo-card-foot">
                 <span className="muted text-xs">{o.items.length} ta mahsulot</span>
-                {o.status === 'pending'
-                  ? <span className="badge debt">Kutilmoqda</span>
-                  : <span className="badge">Sotildi</span>}
+                <span className="badge debt">Kutilmoqda</span>
               </div>
             </article>
           ))}
         </div>
       ) : (
-        <section className="panel"><Empty title="Hali buyurtma yo‘q" text="“+” tugmasini bosib birinchi buyurtmani yarating." /></section>
+        <section className="panel"><Empty title="Kutilayotgan buyurtma yo‘q" text="“+” tugmasini bosib birinchi buyurtmani yarating." /></section>
+      )}
+
+      {showHistory && (
+        <Modal title="Buyurtmalar tarixi" open onClose={() => setShowHistory(false)}>
+          {doneOrders.length ? (
+            <div className="wo-list">
+              {doneOrders.map((o) => (
+                <article key={o.id} className="panel wo-card">
+                  <div className="wo-card-head">
+                    <div>
+                      <strong className="mono">{o.receipt}</strong>
+                      <div className="muted text-xs mt-1">
+                        {o.customer || 'Ismsiz'} · {dateTime(o.created_at)}
+                      </div>
+                    </div>
+                    <div className="wo-card-total">
+                      <span className="muted text-xs">Jami</span>
+                      <strong>{money(o.total)} so‘m</strong>
+                    </div>
+                  </div>
+                  <div className="wo-card-items">
+                    {o.items.map((i, idx) => (
+                      <div key={idx} className="wo-item">
+                        <span><strong>{i.name}</strong> <span className="muted">· {quantity(i.quantity)} {i.unit.toLowerCase()}</span></span>
+                        <span className="muted">{money(i.quantity * i.price)} so‘m</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="wo-card-foot">
+                    <span className="muted text-xs">{o.items.length} ta mahsulot</span>
+                    <span className="badge">Sotildi</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : <Empty title="Tarix bo‘sh" text="Tasdiqlangan buyurtmalar shu yerda saqlanadi." />}
+        </Modal>
       )}
 
       {open && (
