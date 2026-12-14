@@ -87,6 +87,7 @@ DECLARE
   subtotal numeric := 0;
   cost_total numeric := 0;
   result jsonb;
+  cname text;
 BEGIN
   IF coalesce(auth.jwt()->'app_metadata'->>'store_role', '') <> 'worker'
      AND NOT public.has_role(auth.uid(), 'superadmin') THEN
@@ -143,6 +144,10 @@ BEGIN
   SELECT to_jsonb(o) INTO result FROM pending_orders o WHERE id = oid;
   INSERT INTO audit_logs(action, entity_id, actor_id, after_data)
   VALUES ('pending_order', oid, auth.uid(), result);
+  -- Admin bildirishnomasi: yangi buyurtma keldi.
+  SELECT receipt INTO cname FROM pending_orders WHERE id = oid;
+  INSERT INTO order_notifications(order_id, message)
+  VALUES (oid, 'Yangi buyurtma: ' || coalesce(cname, '') || ' · ' || subtotal::text || ' so‘m');
   RETURN result;
 END $$;
 
@@ -340,3 +345,50 @@ END $$;
 
 REVOKE EXECUTE ON FUNCTION public.store_delete_products(uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.store_delete_products(uuid[]) TO authenticated;
+
+-- Yangi buyurtma bildirishnomalari (admin uchun).
+-- Mavjud `notifications` faqat mahsulot ogohlantirishlari uchun
+-- (product_id NOT NULL FK + severity check low/out/resolved) — unga tegilmaydi.
+CREATE TABLE IF NOT EXISTS public.order_notifications (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL REFERENCES public.pending_orders(id) ON DELETE CASCADE,
+  message text NOT NULL,
+  read_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.order_notifications ENABLE ROW LEVEL SECURITY;
+CREATE INDEX IF NOT EXISTS order_notifications_unread_idx
+  ON public.order_notifications (read_at, created_at DESC);
+DROP POLICY IF EXISTS order_notifications_read ON public.order_notifications;
+CREATE POLICY order_notifications_read ON public.order_notifications FOR SELECT
+  USING (public.has_role(auth.uid(), 'superadmin'));
+REVOKE ALL ON public.order_notifications FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.order_notifications TO authenticated;
+
+-- Yangi buyurtmada admin bildirishnomasi.
+CREATE OR REPLACE FUNCTION public.store_order_notifications() RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  PERFORM public.assert_store_owner();
+  RETURN coalesce((SELECT jsonb_agg(t) FROM (
+    SELECT n.id, n.order_id, n.message, n.read_at, n.created_at,
+           o.receipt, o.total, ap.display_name AS worker_name
+    FROM order_notifications n
+    JOIN pending_orders o ON o.id = n.order_id
+    LEFT JOIN profiles ap ON ap.id = o.worker_id
+    ORDER BY n.created_at DESC LIMIT 100) t), '[]'::jsonb);
+END $$;
+
+CREATE OR REPLACE FUNCTION public.store_mark_order_notifications_read(p_id uuid DEFAULT NULL) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  PERFORM public.assert_store_owner();
+  UPDATE order_notifications SET read_at = now()
+  WHERE read_at IS NULL AND (p_id IS NULL OR id = p_id);
+  RETURN jsonb_build_object('ok', true);
+END $$;
+
+REVOKE EXECUTE ON FUNCTION public.store_order_notifications() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.store_order_notifications() TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.store_mark_order_notifications_read(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.store_mark_order_notifications_read(uuid) TO authenticated;

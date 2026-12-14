@@ -98,9 +98,7 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
 
   return (
     <>
-      <PageHeading title="Buyurtma yig'ish" subtitle="Yangi buyurtma yarating, mahsulotlarni skanerlab qo'shing va tamomlang.">
-        <Button size="lg" className="worker-add-btn" onClick={() => { setOpen(true); resetForm(); }}><Plus size={24} />Yangi buyurtma</Button>
-      </PageHeading>
+      <PageHeading title="Buyurtma yig'ish" subtitle="Yangi buyurtma yarating, mahsulotlarni skanerlab qo'shing va tamomlang." />
 
       <h2 className="worker-orders-title">Mening buyurtmalarim</h2>
       {orders.length ? (

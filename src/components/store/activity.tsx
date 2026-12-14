@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Bell, CheckCheck, TriangleAlert, PackageX, CheckCircle2, Search, Eye, Shield, ArrowRight } from 'lucide-react';
+import { Bell, CheckCheck, TriangleAlert, PackageX, CheckCircle2, Search, Eye, Shield, ArrowRight, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { storeQuery, useStoreAction } from '@/lib/store/queries';
-import { dateTime, quantity } from '@/lib/store/domain';
+import { orderNotificationsQuery, storeQuery, useMarkOrderNotificationsRead, useStoreAction } from '@/lib/store/queries';
+import { dateTime, money, quantity } from '@/lib/store/domain';
 import { Empty, Modal, PageHeading } from './common';
 
 const actionLabel: Record<string, string> = {
@@ -28,23 +28,29 @@ const actionLabel: Record<string, string> = {
 
 export function NotificationsPage() {
   const { data } = useSuspenseQuery(storeQuery());
+  const { data: orderNotifs = [] } = useSuspenseQuery(orderNotificationsQuery());
   const action = useStoreAction();
-  const [filter, setFilter] = useState<'all' | 'unread' | 'out' | 'low'>('all');
+  const markOrdersRead = useMarkOrderNotificationsRead();
+  const [filter, setFilter] = useState<'all' | 'unread' | 'out' | 'low' | 'orders'>('all');
 
   const unreadCount = data.notifications.filter((n) => !n.read_at).length;
+  const unreadOrders = orderNotifs.filter((n) => !n.read_at).length;
+  const showOrders = filter === 'all' || filter === 'orders' || filter === 'unread';
+  const shownOrders = orderNotifs.filter((n) => (filter === 'unread' ? !n.read_at : true));
   const items = data.notifications.filter((n) => {
     if (filter === 'unread') return !n.read_at;
     if (filter === 'out') return n.severity === 'out';
     if (filter === 'low') return n.severity === 'low';
+    if (filter === 'orders') return false;
     return true;
   });
 
   return (
     <>
-      <PageHeading title="Bildirishnomalar" subtitle="Kam qolgan va tugagan mahsulotlar bo‘yicha avtomatik ogohlantirishlar.">
-        {unreadCount > 0 && (
-          <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => action.mutate({ action: 'read_notifications', payload: {} })}>
-            <CheckCheck /> Barchasini o‘qilgan qilish ({unreadCount})
+      <PageHeading title="Bildirishnomalar" subtitle="Yangi buyurtmalar va zaxira ogohlantirishlari.">
+        {(unreadCount > 0 || unreadOrders > 0) && (
+          <Button size="sm" variant="outline" disabled={action.isPending || markOrdersRead.isPending} onClick={() => { if (unreadCount > 0) action.mutate({ action: 'read_notifications', payload: {} }); if (unreadOrders > 0) markOrdersRead.mutate(); }}>
+            <CheckCheck /> Barchasini o‘qilgan qilish ({unreadCount + unreadOrders})
           </Button>
         )}
         <Button size="sm" asChild>
@@ -56,7 +62,8 @@ export function NotificationsPage() {
         <div className="segment">
           {[
             { id: 'all', label: 'Barchasi' },
-            { id: 'unread', label: `O‘qilmagan (${unreadCount})` },
+            { id: 'orders', label: `Buyurtmalar (${unreadOrders})` },
+            { id: 'unread', label: `O‘qilmagan (${unreadCount + unreadOrders})` },
             { id: 'out', label: 'Tugagan' },
             { id: 'low', label: 'Kam qolgan' },
           ].map((tab) => (
@@ -66,8 +73,35 @@ export function NotificationsPage() {
           ))}
         </div>
         <div className="filter-spacer" />
-        <span className="count-text">{items.length} ta xabarnoma</span>
+        <span className="count-text">{items.length + (showOrders ? shownOrders.length : 0)} ta xabarnoma</span>
       </div>
+
+      {showOrders && shownOrders.length > 0 && (
+        <section className="panel notification-list" style={{ marginBottom: 16 }}>
+          {shownOrders.map((n) => (
+            <div key={n.id} className={`list-item${!n.read_at ? ' notification-unread' : ''}`}>
+              <span className="notification-icon">
+                <ClipboardList size={18} />
+              </span>
+              <div className="grow">
+                <strong>{n.receipt}</strong>
+                <small>{n.message}{n.worker_name ? ` · Ishchi: ${n.worker_name}` : ''} · {dateTime(n.created_at)}</small>
+              </div>
+              {!n.read_at ? (
+                <Button size="sm" variant="outline" disabled={markOrdersRead.isPending} onClick={() => markOrdersRead.mutate(n.id)}>
+                  <Bell size={13} /> O‘qildi
+                </Button>
+              ) : (
+                <span className="muted text-xs">O‘qilgan</span>
+              )}
+              <Button size="sm" variant="ghost" asChild>
+                <Link to="/worker-orders">Ko‘rish</Link>
+              </Button>
+              {n.total != null && <span className="muted text-xs">{money(n.total)} so‘m</span>}
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="panel notification-list">
         {items.length ? (

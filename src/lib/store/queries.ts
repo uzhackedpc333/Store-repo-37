@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getOwnerProfile, getStore, storeAction, debtEntry, updateOwnerProfile } from './store.functions';
-import { cancelOrder, confirmSale, createWorker, deleteProduct, deleteProducts, deleteWorker, getMyOrders, getPendingSales, getWorkerProducts, listWorkers, prepareSale, updateWorker } from './worker.functions';
+import { cancelOrder, confirmSale, createWorker, deleteProduct, deleteProducts, deleteWorker, getMyOrders, getOrderNotifications, getPendingSales, getWorkerProducts, listWorkers, markOrderNotificationsRead, prepareSale, updateWorker } from './worker.functions';
 import { localDate } from './domain';
 import type { StoreData } from './types';
 export const storeQuery = (date = localDate(), days = 7) => queryOptions({ queryKey: ['store', date, days], queryFn: async () => (await getStore({ data: { date, days } })) as unknown as StoreData, staleTime: 30_000 });
@@ -11,7 +11,10 @@ export const ownerProfileQuery = () => queryOptions({ queryKey: ['owner-profile'
 export function useUpdateOwnerProfile() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof updateOwnerProfile>[0]['data']) => updateOwnerProfile({ data }), onSuccess: () => { client.invalidateQueries({ queryKey: ['owner-profile'] }); toast.success('Profil saqlandi'); }, onError: (error) => toast.error(error.message) }); }
 export const workerProductsQuery = () => queryOptions({ queryKey: ['worker-products'], queryFn: () => getWorkerProducts(), staleTime: 30_000 });
 export const myOrdersQuery = () => queryOptions({ queryKey: ['my-orders'], queryFn: () => getMyOrders(), staleTime: 30_000 });
-export const pendingSalesQuery = () => queryOptions({ queryKey: ['pending-sales'], queryFn: () => getPendingSales(), staleTime: 15_000 });
+// Badge jonli yangilanadi (10 soniyada bir tekshiruv) — ishchi buyurtma yuborsa darhol chiqadi.
+export const pendingSalesQuery = () => queryOptions({ queryKey: ['pending-sales'], queryFn: () => getPendingSales(), staleTime: 0, refetchInterval: 10_000 });
+export const orderNotificationsQuery = () => queryOptions({ queryKey: ['order-notifications'], queryFn: () => getOrderNotifications(), staleTime: 0, refetchInterval: 10_000 });
+export function useMarkOrderNotificationsRead() { const client = useQueryClient(); return useMutation({ mutationFn: (id?: string) => markOrderNotificationsRead({ data: { id: id ?? null } }), onSuccess: () => { client.invalidateQueries({ queryKey: ['order-notifications'] }); }, onError: (error) => toast.error(error.message) }); }
 export const workersQuery = () => queryOptions({ queryKey: ['workers'], queryFn: () => listWorkers(), staleTime: 30_000 });
 export function usePrepareSale() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof prepareSale>[0]['data']) => prepareSale({ data }), onSuccess: () => { client.invalidateQueries({ queryKey: ['my-orders'] }); toast.success('Buyurtma adminga yuborildi'); }, onError: (error) => toast.error(error.message) }); }
 export function useConfirmSale() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof confirmSale>[0]['data']) => confirmSale({ data }), onSuccess: () => { client.invalidateQueries({ queryKey: ['pending-sales'] }); client.invalidateQueries({ queryKey: ['store'] }); toast.success('Sotildi deb belgilandi'); }, onError: (error) => toast.error(error.message) }); }

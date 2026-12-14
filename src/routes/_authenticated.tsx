@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/store/brand";
 import { Modal } from "@/components/store/common";
 import { supabase } from "@/integrations/supabase/client";
-import { ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
+import { orderNotificationsQuery, ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
 import { money, quantity } from "@/lib/store/domain";
 import { useT } from "@/lib/store/i18n";
 
@@ -69,6 +69,8 @@ function Layout() {
   const { data: store } = useQuery(storeQuery());
   const { data: profile } = useQuery(ownerProfileQuery());
   const { data: pending } = useQuery({ ...pendingSalesQuery(), enabled: pathname !== "/worker" });
+  const { data: orderNotifs } = useQuery({ ...orderNotificationsQuery(), enabled: pathname !== "/worker" });
+  const unreadOrders = orderNotifs?.filter((n) => !n.read_at).length ?? 0;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -125,7 +127,7 @@ function Layout() {
           {secondaryNav.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={() => setOpen(false)}>
               <Icon />{t(label)}
-              {to === "/notifications" && unread > 0 && <span className="nav-badge">{unread}</span>}
+              {to === "/notifications" && unread + unreadOrders > 0 && <span className="nav-badge">{unread + unreadOrders}</span>}
               {to === "/worker-orders" && pending && pending.length > 0 && <span className="nav-badge">{pending.length}</span>}
             </Link>
           ))}

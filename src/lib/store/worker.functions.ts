@@ -189,3 +189,27 @@ export const deleteProducts = createServerFn({ method: 'POST' }).middleware([req
   if (error) throw new Error(error.message);
   return result as { deleted: number } | null;
 });
+
+// Yangi buyurtma bildirishnomalari (faqat superadmin).
+export interface OrderNotification {
+  id: string; order_id: string; message: string; read_at: string | null; created_at: string;
+  receipt: string | null; total: number | null; worker_name: string | null;
+}
+
+export const getOrderNotifications = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await assertOwner(context);
+  const client = context.supabase as unknown as RpcClient;
+  const { data, error } = await client.rpc('store_order_notifications');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as OrderNotification[];
+});
+
+export const markOrderNotificationsRead = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({
+  id: z.string().uuid().nullish(),
+})).handler(async ({ data, context }) => {
+  await assertOwner(context);
+  const client = context.supabase as unknown as RpcClient;
+  const { error } = await client.rpc('store_mark_order_notifications_read', { p_id: data.id ?? null });
+  if (error) throw new Error(error.message);
+  return { ok: true };
+});
