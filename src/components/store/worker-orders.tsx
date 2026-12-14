@@ -10,7 +10,7 @@ import { ReceiptDialog } from './printing';
 import { toast } from 'sonner';
 
 export function WorkerOrdersPage() {
-  const { data: orders } = useSuspenseQuery(pendingSalesQuery());
+  const { data: orders, isFetching } = useSuspenseQuery(pendingSalesQuery());
   const { data: store } = useSuspenseQuery(storeQuery());
   const confirm = useConfirmSale();
   const cancel = useCancelOrder();

@@ -11,9 +11,10 @@ export const ownerProfileQuery = () => queryOptions({ queryKey: ['owner-profile'
 export function useUpdateOwnerProfile() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof updateOwnerProfile>[0]['data']) => updateOwnerProfile({ data }), onSuccess: () => { client.invalidateQueries({ queryKey: ['owner-profile'] }); toast.success('Profil saqlandi'); }, onError: (error) => toast.error(error.message) }); }
 export const workerProductsQuery = () => queryOptions({ queryKey: ['worker-products'], queryFn: () => getWorkerProducts(), staleTime: 30_000 });
 export const myOrdersQuery = () => queryOptions({ queryKey: ['my-orders'], queryFn: () => getMyOrders(), staleTime: 30_000 });
-// Badge jonli yangilanadi (10 soniyada bir tekshiruv) — ishchi buyurtma yuborsa darhol chiqadi.
-export const pendingSalesQuery = () => queryOptions({ queryKey: ['pending-sales'], queryFn: () => getPendingSales(), staleTime: 0, refetchInterval: 10_000 });
-export const orderNotificationsQuery = () => queryOptions({ queryKey: ['order-notifications'], queryFn: () => getOrderNotifications(), staleTime: 0, refetchInterval: 10_000 });
+// Badge jonli yangilanadi (5 soniyada bir tekshiruv, fon rejimida ham) —
+// ishchi buyurtma yuborsa refresh qilmasdan darhol chiqadi.
+export const pendingSalesQuery = () => queryOptions({ queryKey: ['pending-sales'], queryFn: () => getPendingSales(), staleTime: 0, refetchInterval: 5_000, refetchIntervalInBackground: true, refetchOnWindowFocus: true });
+export const orderNotificationsQuery = () => queryOptions({ queryKey: ['order-notifications'], queryFn: () => getOrderNotifications(), staleTime: 0, refetchInterval: 5_000, refetchIntervalInBackground: true, refetchOnWindowFocus: true });
 export function useMarkOrderNotificationsRead() { const client = useQueryClient(); return useMutation({ mutationFn: (id?: string) => markOrderNotificationsRead({ data: { id: id ?? null } }), onSuccess: () => { client.invalidateQueries({ queryKey: ['order-notifications'] }); }, onError: (error) => toast.error(error.message) }); }
 export const workersQuery = () => queryOptions({ queryKey: ['workers'], queryFn: () => listWorkers(), staleTime: 30_000 });
 export function usePrepareSale() { const client = useQueryClient(); return useMutation({ mutationFn: (data: Parameters<typeof prepareSale>[0]['data']) => prepareSale({ data }), onSuccess: () => { client.invalidateQueries({ queryKey: ['my-orders'] }); toast.success('Buyurtma adminga yuborildi'); }, onError: (error) => toast.error(error.message) }); }
