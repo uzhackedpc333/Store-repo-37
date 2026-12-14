@@ -508,3 +508,21 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 
 /* Ixcham: zaxira ogohlantirishlari to'liq kenglikda (o'nggacha cho'zilgan) */
 .stock-alerts-wide{margin-bottom:16px}
+
+/* Ishchilar: kartalar */
+.workers-stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}
+.workers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.worker-card{padding:16px;display:grid;gap:12px}
+.worker-card-head{display:flex;align-items:flex-start;gap:12px}
+.worker-avatar{width:48px;height:48px;border-radius:50%;background:color-mix(in oklch,var(--primary) 14%,transparent);color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:16px;flex:0 0 auto}
+.worker-card-main{display:grid;gap:1px;flex:1;min-width:0}
+.worker-card-main strong{font-size:14px;overflow-wrap:anywhere}
+.worker-card-main small{font-size:11px;overflow-wrap:anywhere}
+.worker-card-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border)}
+.worker-card-actions{display:flex;gap:8px}
+.worker-card-actions button{flex:1;min-height:40px}
+.worker-delete{color:var(--destructive)}
+@media(max-width:720px){
+  .workers-grid{grid-template-columns:1fr}
+  .worker-card-actions button{min-height:44px}
+}

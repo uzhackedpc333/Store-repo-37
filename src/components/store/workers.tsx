@@ -1,14 +1,26 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Pencil, Plus, Trash2, UserPlus, Users, Search, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useCreateWorker, useDeleteWorker, useUpdateWorker, workersQuery } from '@/lib/store/queries';
+import { pendingSalesQuery, useCreateWorker, useDeleteWorker, useUpdateWorker, workersQuery } from '@/lib/store/queries';
 import type { WorkerInfo } from '@/lib/store/types';
 import { Empty, Modal, PageHeading, SubmitButton, textValue } from './common';
 import { toast } from 'sonner';
 
+function initials(name: string, email: string) {
+  const s = (name || email || '?').trim();
+  const parts = s.split(/\s+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? '?';
+  const second = parts[1]?.[0] ?? '';
+  return (first + second).toUpperCase();
+}
+function prettyLogin(email: string) {
+  return email.replace(/@worker\.store\.local$/i, '');
+}
+
 export function WorkersPage() {
   const { data: workers } = useSuspenseQuery(workersQuery());
+  const { data: pendingOrders = [] } = useSuspenseQuery(pendingSalesQuery());
   const createWorker = useCreateWorker();
   const updateWorker = useUpdateWorker();
   const deleteWorker = useDeleteWorker();
@@ -17,6 +29,21 @@ export function WorkersPage() {
   const [editing, setEditing] = useState<WorkerInfo | null>(null);
   const [showPw, setShowPw] = useState(false);
   const [showEditPw, setShowEditPw] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const pendingByWorker = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const o of pendingOrders) {
+      const key = o.worker_name || '';
+      m.set(key, (m.get(key) ?? 0) + 1);
+    }
+    return m;
+  }, [pendingOrders]);
+
+  const shown = workers.filter((w) => {
+    const q = search.trim().toLowerCase();
+    return !q || [w.display_name, w.email, prettyLogin(w.email)].some((v) => v.toLowerCase().includes(q));
+  });
 
   async function submitCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,32 +87,62 @@ export function WorkersPage() {
   return (
     <>
       <PageHeading title="Ishchilar" subtitle="Ishchi akkauntlari — qo'shish, tahrirlash va o'chirish.">
-        <Button size="sm" onClick={() => setCreating(true)}><Plus />Ishchi qo'shish</Button>
+        <Button size="sm" onClick={() => setCreating(true)}><UserPlus />Ishchi qo'shish</Button>
       </PageHeading>
 
-      <section className="panel">
-        {workers.length ? (
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Ism-familiya</th><th>Login</th><th className="numeric">Amallar</th></tr></thead>
-              <tbody>
-                {workers.map((w) => (
-                  <tr key={w.id}>
-                    <td><strong>{w.display_name || '—'}</strong></td>
-                    <td className="mono muted">{w.email}</td>
-                    <td className="numeric">
-                      <div className="row-actions">
-                        <Button variant="ghost" size="icon" title="Tahrirlash" aria-label={`${w.email}ni tahrirlash`} onClick={() => setEditing(w)}><Pencil /></Button>
-                        <Button variant="ghost" size="icon" title="O‘chirish" aria-label={`${w.email}ni o‘chirish`} disabled={deleteWorker.isPending} onClick={() => remove(w)}><Trash2 /></Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : <Empty title="Hali ishchilar yo‘q" text="Birinchi ishchini qo‘shish uchun “Ishchi qo'shish” tugmasini bosing." />}
-      </section>
+      <div className="kpi-grid workers-stats">
+        <div className="panel kpi">
+          <div className="kpi-title">Ishchilar soni<span className="metric-icon"><Users size={15} /></span></div>
+          <div className="kpi-value">{workers.length}</div>
+          <div className="kpi-foot">Faol akkauntlar</div>
+        </div>
+        <div className="panel kpi">
+          <div className="kpi-title">Kutilayotgan buyurtmalar<span className="metric-icon amber"><ClipboardList size={15} /></span></div>
+          <div className="kpi-value">{pendingOrders.length}</div>
+          <div className="kpi-foot">Tasdiqlash kutilmoqda</div>
+        </div>
+      </div>
+
+      <div className="filter-bar">
+        <div className="search-field">
+          <Search />
+          <input aria-label="Ishchi qidirish" placeholder="Ism yoki login bo'yicha qidirish…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <span className="count-text">{shown.length} ta ishchi</span>
+      </div>
+
+      {shown.length ? (
+        <div className="workers-grid">
+          {shown.map((w) => {
+            const pending = pendingByWorker.get(w.display_name || '') ?? 0;
+            return (
+              <article key={w.id} className="panel worker-card">
+                <div className="worker-card-head">
+                  <span className="worker-avatar">{initials(w.display_name, w.email)}</span>
+                  <div className="worker-card-main">
+                    <strong>{w.display_name || 'Ismsiz ishchi'}</strong>
+                    <small className="muted mono">{prettyLogin(w.email)}</small>
+                    <small className="muted">{w.email}</small>
+                  </div>
+                  <span className="badge">Ishchi</span>
+                </div>
+
+                <div className="worker-card-meta">
+                  <span className="muted text-xs flex items-center gap-1"><ClipboardList size={12} /> {pending} ta kutilayotgan buyurtma</span>
+                  <span className="muted text-xs">Faqat buyurtma sahifasini ko‘radi</span>
+                </div>
+
+                <div className="worker-card-actions">
+                  <Button variant="outline" size="sm" onClick={() => setEditing(w)}><Pencil size={14} /> Tahrirlash</Button>
+                  <Button variant="outline" size="sm" className="worker-delete" disabled={deleteWorker.isPending} onClick={() => remove(w)}><Trash2 size={14} /> O‘chirish</Button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <section className="panel"><Empty title="Hali ishchilar yo‘q" text="Birinchi ishchini qo‘shish uchun “Ishchi qo'shish” tugmasini bosing." /></section>
+      )}
 
       <p className="form-note mt-3">
         Ishchi faqat buyurtma yig‘ish sahifasini ko‘radi. Login — username (masalan <span className="mono">ishchi1</span>) yoki to‘liq email. Parolni siz belgilaysiz.
