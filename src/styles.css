@@ -577,3 +577,13 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 
 /* Header til tugmasi */
 .lang-switch{min-width:44px;font-weight:700;letter-spacing:.3px}
+
+/* Header til dropdown */
+.lang-wrap{position:relative;display:flex;align-items:center}
+.lang-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:190px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);z-index:40;padding:6px;display:grid;gap:2px}
+.lang-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:8px;background:none;border:0;cursor:pointer;color:inherit;font:inherit;font-size:12.5px}
+.lang-item:hover{background:var(--secondary)}
+.lang-item.selected{background:color-mix(in oklch,var(--primary) 10%,transparent);color:var(--primary);font-weight:650}
+.lang-short{font-weight:800;font-size:10px;min-width:22px;text-align:center;background:var(--secondary);border-radius:5px;padding:3px 4px}
+.lang-check{margin-left:auto;font-weight:800}
+@media(max-width:720px){.lang-menu{position:fixed;top:64px;right:12px;left:auto;min-width:200px}}

@@ -2293,5 +2293,65 @@ export const UI_PATTERNS: Record<string, [string, string]> = {
 "· Muddat: {0}": [
 "· Срок: {0}",
 "· Due: {0}"
+],
+"Ishchilar": [
+"Сотрудники",
+"Workers"
+],
+"Yangi buyurtmalar": [
+"Новые заказы",
+"New orders"
+],
+"Nechta oladi?": [
+"Сколько взять?",
+"How many?"
+],
+"Kutilayotgan buyurtmalar": [
+"Ожидающие заказы",
+"Pending orders"
+],
+"Buyurtmalar tarixi": [
+"История заказов",
+"Order history"
+],
+"Qanday ishlaydi?": [
+"Как это работает?",
+"How it works?"
+],
+"Saytni reset qilish": [
+"Сбросить сайт",
+"Reset site"
+],
+"Saytni reset qilasizmi?": [
+"Сбросить сайт?",
+"Reset the site?"
+],
+"Kim bajardi": [
+"Кто выполнил",
+"Performed by"
+],
+"O‘zgarishlar": [
+"Изменения",
+"Changes"
+],
+"Jami yozuvlar": [
+"Всего записей",
+"Total records"
+],
+"Amal turlari": [
+"Типы действий",
+"Action types"
+],
+"Foydalanuvchilar": [
+"Пользователи",
+"Users"
+],
+"Xavfli zona": [
+"Опасная зона",
+"Danger zone"
+],
+"Ha, reset qil": [
+"Да, сбросить",
+"Yes, reset"
 ]
 };

@@ -74,13 +74,9 @@ function Layout() {
   const compact = dashStyle === 'compact';
   const visibleSecondary = compact ? secondaryNav.filter((n) => n.to !== '/suppliers' && n.to !== '/notifications' && n.to !== '/reports') : secondaryNav;
   const [notifOpen, setNotifOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const lang = useLanguage();
-  const langIdx = LANGUAGES.findIndex((l) => l.value === lang);
   const langShort: Record<string, string> = { uz: 'UZ', 'uz-cyrl': 'ЎЗ', ru: 'RU', en: 'EN' };
-  function cycleLanguage() {
-    const next = LANGUAGES[(langIdx + 1) % LANGUAGES.length];
-    if (next) setLanguage(next.value);
-  }
   const totalUnread = (store?.metrics.unread ?? 0) + unreadOrders;
 
   useEffect(() => {
@@ -168,9 +164,32 @@ function Layout() {
             <Button variant="outline" size="sm" className="global-search" onClick={() => setSearchOpen(true)}>
               <Search size={14} /> Tezkor qidiruv <span className="search-key">Ctrl+K</span>
             </Button>
-            <Button variant="outline" size="sm" className="lang-switch" onClick={cycleLanguage} aria-label="Tilni almashtirish" title={LANGUAGES[langIdx]?.label}>
-              {langShort[lang] ?? 'UZ'}
-            </Button>
+            <div className="lang-wrap">
+              <Button variant="outline" size="sm" className="lang-switch" onClick={() => setLangOpen((v) => !v)} aria-label="Tilni almashtirish" aria-expanded={langOpen} title={LANGUAGES.find((l) => l.value === lang)?.label}>
+                {langShort[lang] ?? 'UZ'}
+              </Button>
+              {langOpen && (
+                <>
+                  <div className="bell-backdrop" onClick={() => setLangOpen(false)} />
+                  <div className="lang-menu" role="menu" aria-label="Til tanlash">
+                    {LANGUAGES.map((l) => (
+                      <button
+                        key={l.value}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={l.value === lang}
+                        className={`lang-item${l.value === lang ? ' selected' : ''}`}
+                        onClick={() => { setLanguage(l.value); setLangOpen(false); }}
+                      >
+                        <span className="lang-short">{langShort[l.value]}</span>
+                        <span>{l.label}</span>
+                        {l.value === lang && <span className="lang-check">✓</span>}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
             <div className="bell-wrap">
               <Button variant="ghost" size="icon" className="icon-notification" aria-label="Bildirishnomalar" aria-expanded={notifOpen} onClick={() => setNotifOpen((v) => !v)}>
                 <Bell size={16} />
