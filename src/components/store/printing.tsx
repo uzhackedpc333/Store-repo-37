@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Printer, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Modal, ProductThumb } from './common';
-import { money, dateTime } from '@/lib/store/domain';
+import { money, dateTime, quantity } from '@/lib/store/domain';
 import { productLink } from '@/lib/store/passport';
 import type { Product, Sale, Settings } from '@/lib/store/types';
 
@@ -291,7 +291,58 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
     </Modal>
   );
 }
-export function ReceiptContent({ sale, settings }: { sale: Sale; settings: Settings }) {return <div className="receipt-preview"><h3>{settings.name}</h3><p>{settings.address}</p><p>{settings.phone}</p><h3>{sale.receipt}</h3><p>{dateTime(sale.created_at)}</p><table><tbody>{sale.items.map((i,n)=><tr key={n}><td>{i.name}<br/>{i.quantity} × {money(i.price)}</td><td className="numeric">{money(i.quantity*i.price)}</td></tr>)}</tbody></table>{sale.discount>0&&<div className="receipt-payment"><span>Chegirma</span><span>{money(sale.discount)}</span></div>}<div className="receipt-total"><span>JAMI</span><span>{money(sale.total)} so‘m</span></div><div className="receipt-payment"><span>Naqd</span><span>{money(sale.cash)}</span></div><div className="receipt-payment"><span>Karta</span><span>{money(sale.card)}</span></div><div className="receipt-payment"><span>Qarz</span><span>{money(sale.debt)}</span></div><h3>Xaridingiz uchun rahmat!</h3></div>;}
+export function ReceiptContent({ sale, settings }: { sale: Sale; settings: Settings }) {
+  const payType = sale.discount > 0 && sale.total === 0 ? 'Chegirma' : sale.debt > 0 && sale.cash === 0 && sale.card === 0 ? 'Qarz' : sale.card > 0 && sale.cash > 0 ? 'Aralash' : sale.card > 0 ? 'Karta' : 'Naqd';
+  return (
+    <div className="receipt-preview">
+      <div className="receipt-brand">
+        <div className="receipt-logo">{settings.name.slice(0, 1).toUpperCase() || 'S'}</div>
+        <h3>{settings.name}</h3>
+        <p>{settings.address}</p>
+        <p>{settings.phone}</p>
+      </div>
+
+      <div className="receipt-divider" />
+
+      <div className="receipt-meta">
+        <span>Chek <strong>{sale.receipt}</strong></span>
+        <span>{dateTime(sale.created_at)}</span>
+      </div>
+      {sale.customer && <div className="receipt-meta"><span>Mijoz</span><strong>{sale.customer}</strong></div>}
+      <div className="receipt-meta"><span>To‘lov turi</span><strong>{payType}</strong></div>
+
+      <div className="receipt-divider" />
+
+      <table className="receipt-items">
+        <thead><tr><th>Mahsulot</th><th className="numeric">Summa</th></tr></thead>
+        <tbody>{sale.items.map((i, n) => (
+          <tr key={n}>
+            <td><strong>{i.name}</strong><br /><span className="receipt-detail">{quantity(i.quantity)} {i.unit.toLowerCase()} × {money(i.price)}</span></td>
+            <td className="numeric"><strong>{money(i.quantity * i.price)}</strong></td>
+          </tr>
+        ))}</tbody>
+      </table>
+
+      <div className="receipt-divider" />
+
+      {sale.discount > 0 && <div className="receipt-payment"><span>Chegirma</span><span>-{money(sale.discount)} so‘m</span></div>}
+      <div className="receipt-payment"><span>Naqd</span><span>{money(sale.cash)} so‘m</span></div>
+      <div className="receipt-payment"><span>Karta</span><span>{money(sale.card)} so‘m</span></div>
+      <div className="receipt-payment"><span>Qarz</span><span>{money(sale.debt)} so‘m</span></div>
+
+      <div className="receipt-total">
+        <span>JAMI</span>
+        <strong>{money(sale.total)} <small>so‘m</small></strong>
+      </div>
+
+      <div className="receipt-divider" />
+      <div className="receipt-thanks">
+        <strong>Xaridingiz uchun rahmat!</strong>
+        <p>Yana tashrif buyuring</p>
+      </div>
+    </div>
+  );
+}
 
 /** Chekni oddiy matn (.txt) sifatida yuklab olish — terminal/arxiv uchun. */
 export function downloadReceipt(sale: Sale, settings: Settings) {
