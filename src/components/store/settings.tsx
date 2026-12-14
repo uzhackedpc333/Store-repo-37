@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { applyAppearance, applyDashboardStyle, clampFontScale, DASHBOARD_STYLES, DEFAULT_FONT_SCALE, FONT_SCALES, MAX_FONT_SCALE, MIN_FONT_SCALE, previewFontScale, readAppearance, readDashboardStyle, type DashboardStyle, type ThemeMode } from '@/lib/store/appearance';
-import { LANGUAGES, setLanguage, useLanguage, useT } from '@/lib/store/i18n';
+import { useT } from '@/lib/store/i18n';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Languages, Eye, EyeOff, X, TriangleAlert, Trash2 } from 'lucide-react';
+import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Eye, EyeOff, X, TriangleAlert, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ownerProfileQuery, storeQuery, useResetAll, useStoreAction, useUpdateOwnerProfile } from '@/lib/store/queries';
@@ -30,7 +30,7 @@ export function SettingsPage({ email }: { email: string }) {
   const [dashStyle, setDashStyle] = useState<DashboardStyle>('full');
   useEffect(() => { const a = readAppearance(); setTheme(a.theme); setFontScale(a.fontScale); setDashStyle(readDashboardStyle()); }, []);
   function updateAppearance(t: ThemeMode, f: number) { setTheme(t); setFontScale(f); applyAppearance(t, f); }
-  const lang = useLanguage();
+  void 0;
   const tr = useT();
   // Font size is previewed live; it is saved only when the owner confirms it.
   const [pendingScale, setPendingScale] = useState<number | null>(null);
@@ -177,16 +177,10 @@ export function SettingsPage({ email }: { email: string }) {
             <div className="section-top">
               <div>
                 <h2 className="flex items-center gap-2"><Palette size={16} /> Ko‘rinish</h2>
-                <p className="muted text-xs mt-1">Til, mavzu va shrift — faqat shu qurilmada saqlanadi</p>
+                <p className="muted text-xs mt-1">Mavzu, shrift va dizayn uslubi — faqat shu qurilmada saqlanadi</p>
               </div>
             </div>
             <div className="grid gap-5">
-              <div className="grid gap-2">
-                <span className="muted text-xs flex items-center gap-1"><Languages size={13} />{tr('Til')}</span>
-                <div className="appearance-options">
-                  {LANGUAGES.map((l) => <Button key={l.value} type="button" variant="outline" size="sm" className={lang === l.value ? 'selected' : ''} onClick={() => setLanguage(l.value)}>{l.label}</Button>)}
-                </div>
-              </div>
               <div className="grid gap-2">
                 <span className="muted text-xs">{tr('Mavzu')}</span>
                 <div className="appearance-options">
@@ -219,7 +213,7 @@ export function SettingsPage({ email }: { email: string }) {
                 </div>
               </div>
               <div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => { setPendingScale(null); setCustomText(''); updateAppearance('dark', DEFAULT_FONT_SCALE); setLanguage('uz'); }}><RotateCcw />{tr('Standartga qaytarish')}</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setPendingScale(null); setCustomText(''); updateAppearance('dark', DEFAULT_FONT_SCALE); }}><RotateCcw />{tr('Standartga qaytarish')}</Button>
               </div>
             </div>
           </section>

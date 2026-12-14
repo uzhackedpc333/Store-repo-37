@@ -11,7 +11,7 @@ import { Modal } from "@/components/store/common";
 import { supabase } from "@/integrations/supabase/client";
 import { orderNotificationsQuery, ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
 import { money, quantity, dateTime } from "@/lib/store/domain";
-import { useT } from "@/lib/store/i18n";
+import { LANGUAGES, setLanguage, useLanguage, useT } from "@/lib/store/i18n";
 import { readDashboardStyle } from "@/lib/store/appearance";
 
 const primaryNav = [
@@ -74,6 +74,13 @@ function Layout() {
   const compact = dashStyle === 'compact';
   const visibleSecondary = compact ? secondaryNav.filter((n) => n.to !== '/suppliers' && n.to !== '/notifications' && n.to !== '/reports') : secondaryNav;
   const [notifOpen, setNotifOpen] = useState(false);
+  const lang = useLanguage();
+  const langIdx = LANGUAGES.findIndex((l) => l.value === lang);
+  const langShort: Record<string, string> = { uz: 'UZ', 'uz-cyrl': 'ЎЗ', ru: 'RU', en: 'EN' };
+  function cycleLanguage() {
+    const next = LANGUAGES[(langIdx + 1) % LANGUAGES.length];
+    if (next) setLanguage(next.value);
+  }
   const totalUnread = (store?.metrics.unread ?? 0) + unreadOrders;
 
   useEffect(() => {
@@ -160,6 +167,9 @@ function Layout() {
           <div className="topbar-actions">
             <Button variant="outline" size="sm" className="global-search" onClick={() => setSearchOpen(true)}>
               <Search size={14} /> Tezkor qidiruv <span className="search-key">Ctrl+K</span>
+            </Button>
+            <Button variant="outline" size="sm" className="lang-switch" onClick={cycleLanguage} aria-label="Tilni almashtirish" title={LANGUAGES[langIdx]?.label}>
+              {langShort[lang] ?? 'UZ'}
             </Button>
             <div className="bell-wrap">
               <Button variant="ghost" size="icon" className="icon-notification" aria-label="Bildirishnomalar" aria-expanded={notifOpen} onClick={() => setNotifOpen((v) => !v)}>

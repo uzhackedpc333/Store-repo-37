@@ -574,3 +574,6 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 
 /* Qarz daftari: to'liq kenglik (bo'sh joy yo'q) */
 .debts-min{max-width:none;width:100%}
+
+/* Header til tugmasi */
+.lang-switch{min-width:44px;font-weight:700;letter-spacing:.3px}
