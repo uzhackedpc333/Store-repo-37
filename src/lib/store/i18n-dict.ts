@@ -2353,5 +2353,65 @@ export const UI_PATTERNS: Record<string, [string, string]> = {
 "Ha, reset qil": [
 "Да, сбросить",
 "Yes, reset"
+],
+"Dizayn uslubi": [
+"Стиль оформления",
+"Design style"
+],
+"Chek va yorliqlarda ko‘rinadigan asosiy ma’lumotlar": [
+"Основные данные для чеков и этикеток",
+"Main details shown on receipts and labels"
+],
+"Mavzu, shrift va dizayn uslubi — faqat shu qurilmada saqlanadi": [
+"Тема, шрифт и стиль — сохраняется только на этом устройстве",
+"Theme, font and style — saved on this device only"
+],
+"Ism, kirish emaili va ish tartibi sozlamalari": [
+"Имя, email входа и рабочие настройки",
+"Name, sign-in email and work preferences"
+],
+"Mahsulot skanerlanganda ovoz chiqadi": [
+"Звук при сканировании товара",
+"Beep when a product is scanned"
+],
+"Ixcham jadvallar": [
+"Компактные таблицы",
+"Compact tables"
+],
+"Ro‘yxatlarda kam joy egallaydi, ko‘proq qator sig‘adi": [
+"Занимают меньше места, видно больше строк",
+"Take less space, more rows fit"
+],
+"Kamida 4 ta belgi · joriy parolingiz talab qilinadi": [
+"Минимум 4 символа · требуется текущий пароль",
+"At least 4 characters · current password required"
+],
+"Saytni boshidan boshlash — barcha tarix o‘chiriladi": [
+"Начать сайт заново — вся история будет удалена",
+"Restart the site from scratch — all history will be erased"
+],
+"Bu amalni qaytarib bo‘lmaydi.": [
+"Это действие нельзя отменить.",
+"This cannot be undone."
+],
+"Diqqat!": [
+"Внимание!",
+"Attention!"
+],
+"Davom etish uchun quyidagi maydonga": [
+"Чтобы продолжить, введите в поле ниже",
+"To continue, type in the field below"
+],
+"deb yozing:": [
+"слово",
+"the word:"
+],
+"Do‘kon ma’lumotlari, kategoriyalar, ko‘rinish va xavfsizlik — hammasi bitta joyda.": [
+"Данные магазина, категории, внешний вид и безопасность — всё в одном месте.",
+"Store details, categories, appearance and security — all in one place."
+],
+"Tasdiqlash so‘zi": [
+"Подтверждающее слово",
+"Confirmation word"
 ]
 };
