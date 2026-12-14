@@ -9,16 +9,17 @@ const THEME_KEY = 'sc-theme';
 const FONT_KEY = 'sc-font-scale';
 const STYLE_KEY = 'sc-dashboard-style';
 
-/** Dizayn uslubi: 'full' — hozirgi to'liq dashboard; 'compact' — qisqartirilgan
- *  (ko'p sotilganlar, so'nggi ombor harakatlari va skaner bo'limi yashiriladi). */
+/** Dizayn uslubi: 'compact' (default) — qisqartirilgan dashboard;
+ *  'full' — to'liq dashboard. Saqlanmagan bo'lsa ixcham qo'llanadi. */
 export type DashboardStyle = 'full' | 'compact';
+export const DEFAULT_DASHBOARD_STYLE: DashboardStyle = 'compact';
 export const DASHBOARD_STYLES: { value: DashboardStyle; label: string; hint: string }[] = [
+  { value: 'compact', label: 'Ixcham', hint: 'Ko‘p sotilganlar va ombor harakatlari yashiriladi, Ta’minotchilar/Bildirishnomalar menyuda yo‘q' },
   { value: 'full', label: 'To‘liq', hint: 'Hozirgi dashboard — hamma bo‘limlar bilan' },
-  { value: 'compact', label: 'Ixcham', hint: 'Ko‘p sotilganlar va ombor harakatlari yashiriladi' },
 ];
 export function readDashboardStyle(): DashboardStyle {
-  if (typeof window === 'undefined') return 'full';
-  return localStorage.getItem(STYLE_KEY) === 'compact' ? 'compact' : 'full';
+  if (typeof window === 'undefined') return DEFAULT_DASHBOARD_STYLE;
+  return localStorage.getItem(STYLE_KEY) === 'full' ? 'full' : DEFAULT_DASHBOARD_STYLE;
 }
 export function applyDashboardStyle(style: DashboardStyle) {
   try { localStorage.setItem(STYLE_KEY, style); } catch {}
@@ -47,4 +48,4 @@ export function previewFontScale(fontScale: number) {
   document.documentElement.style.setProperty('--app-zoom', String(clampFontScale(fontScale)));
 }
 
-export const appearanceBootScript = `try{var t=localStorage.getItem('${THEME_KEY}');var f=Number(localStorage.getItem('${FONT_KEY}'))||1;f=Math.min(2,Math.max(0.5,f));var l=localStorage.getItem('sc-lang');if(l)document.documentElement.lang=l;var r=document.documentElement;if(t==='light'){r.classList.add('light')}else{r.classList.add('dark')}r.style.setProperty('--app-zoom',String(f));if(localStorage.getItem('${STYLE_KEY}')==='compact'){r.classList.add('style-compact')}else{r.classList.add('style-full')}}catch(e){}`;
+export const appearanceBootScript = `try{var t=localStorage.getItem('${THEME_KEY}');var f=Number(localStorage.getItem('${FONT_KEY}'))||1;f=Math.min(2,Math.max(0.5,f));var l=localStorage.getItem('sc-lang');if(l)document.documentElement.lang=l;var r=document.documentElement;if(t==='light'){r.classList.add('light')}else{r.classList.add('dark')}r.style.setProperty('--app-zoom',String(f));if(localStorage.getItem('${STYLE_KEY}')==='full'){r.classList.add('style-full')}else{r.classList.add('style-compact')}}catch(e){}`;

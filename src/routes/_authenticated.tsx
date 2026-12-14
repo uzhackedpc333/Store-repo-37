@@ -10,8 +10,9 @@ import { Brand } from "@/components/store/brand";
 import { Modal } from "@/components/store/common";
 import { supabase } from "@/integrations/supabase/client";
 import { orderNotificationsQuery, ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
-import { money, quantity } from "@/lib/store/domain";
+import { money, quantity, dateTime } from "@/lib/store/domain";
 import { useT } from "@/lib/store/i18n";
+import { readDashboardStyle } from "@/lib/store/appearance";
 
 const primaryNav = [
   { to: "/dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
@@ -69,6 +70,11 @@ function Layout() {
   const { data: pending } = useQuery({ ...pendingSalesQuery(), enabled: pathname !== "/worker" });
   const { data: orderNotifs } = useQuery({ ...orderNotificationsQuery(), enabled: pathname !== "/worker" });
   const unreadOrders = orderNotifs?.filter((n) => !n.read_at).length ?? 0;
+  const dashStyle = readDashboardStyle();
+  const compact = dashStyle === 'compact';
+  const visibleSecondary = compact ? secondaryNav.filter((n) => n.to !== '/suppliers' && n.to !== '/notifications') : secondaryNav;
+  const [notifOpen, setNotifOpen] = useState(false);
+  const totalUnread = (store?.metrics.unread ?? 0) + unreadOrders;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -122,7 +128,7 @@ function Layout() {
           ))}
           <div className="nav-divider" />
           <div className="nav-label">{t("BOSHQARUV")}</div>
-          {secondaryNav.map(({ to, label, icon: Icon }) => (
+          {visibleSecondary.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={() => setOpen(false)}>
               <Icon />{t(label)}
               {to === "/notifications" && unread + unreadOrders > 0 && <span className="nav-badge">{unread + unreadOrders}</span>}
@@ -155,12 +161,44 @@ function Layout() {
             <Button variant="outline" size="sm" className="global-search" onClick={() => setSearchOpen(true)}>
               <Search size={14} /> Tezkor qidiruv <span className="search-key">Ctrl+K</span>
             </Button>
-            <Button variant="ghost" size="icon" className="icon-notification" aria-label="Bildirishnomalar" asChild>
-              <Link to="/notifications">
+            <div className="bell-wrap">
+              <Button variant="ghost" size="icon" className="icon-notification" aria-label="Bildirishnomalar" aria-expanded={notifOpen} onClick={() => setNotifOpen((v) => !v)}>
                 <Bell size={16} />
-                {unread > 0 && <span className="notification-dot" />}
-              </Link>
-            </Button>
+                {totalUnread > 0 && <span className="notification-dot" />}
+                {totalUnread > 0 && <span className="bell-badge">{totalUnread}</span>}
+              </Button>
+              {notifOpen && (
+                <>
+                  <div className="bell-backdrop" onClick={() => setNotifOpen(false)} />
+                  <div className="bell-panel" role="dialog" aria-label="Bildirishnomalar">
+                    <div className="bell-panel-head">
+                      <strong>Bildirishnomalar</strong>
+                      <span className="muted text-xs">{totalUnread} ta o‘qilmagan</span>
+                    </div>
+                    <div className="bell-panel-body">
+                      {orderNotifs && orderNotifs.filter((n) => !n.read_at).length > 0 && (
+                        orderNotifs.filter((n) => !n.read_at).slice(0, 5).map((n) => (
+                          <button key={n.id} type="button" className="bell-item" onClick={() => { setNotifOpen(false); navigate({ to: "/worker-orders" }); }}>
+                            <strong>{n.receipt}</strong>
+                            <small className="muted">{n.message}{n.worker_name ? ` · ${n.worker_name}` : ''}</small>
+                          </button>
+                        ))
+                      )}
+                      {store?.notifications.filter((n) => !n.read_at).slice(0, 5).map((n) => (
+                        <button key={n.id} type="button" className="bell-item" onClick={() => { setNotifOpen(false); navigate({ to: "/notifications" }); }}>
+                          <strong>{n.product}</strong>
+                          <small className="muted">{n.message} · {dateTime(n.created_at)}</small>
+                        </button>
+                      ))}
+                      {totalUnread === 0 && <p className="form-note">Yangi bildirishnomalar yo‘q.</p>}
+                    </div>
+                    <div className="bell-panel-foot">
+                      <Button size="sm" variant="outline" onClick={() => { setNotifOpen(false); navigate({ to: "/notifications" }); }}>Barchasini ko‘rish</Button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
             <div className="connection"><span className="status-dot" />Ulangan</div>
           </div>
         </header>

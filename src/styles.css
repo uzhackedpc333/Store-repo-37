@@ -408,3 +408,15 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 @media(max-width:720px){
   .sidebar nav{scroll-behavior:smooth}
 }
+
+/* Topbar qo'ng'iroq paneli (ixchamda Bildirishnomalar shu yerda ochiladi) */
+.bell-wrap{position:relative;display:flex;align-items:center}
+.bell-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--destructive);color:var(--destructive-foreground,#fff);font-size:9px;font-weight:700;display:grid;place-items:center;line-height:1}
+.bell-backdrop{position:fixed;inset:0;z-index:39}
+.bell-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,92vw);max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);z-index:40;padding:12px}
+.bell-panel-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px;border-bottom:1px solid var(--border)}
+.bell-panel-body{display:grid;padding:6px 0}
+.bell-item{display:grid;gap:2px;text-align:left;padding:10px 8px;border-radius:8px;background:none;border:0;cursor:pointer;color:inherit;width:100%}
+.bell-item:hover{background:var(--secondary)}
+.bell-panel-foot{padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:flex-end}
+@media(max-width:720px){.bell-panel{position:fixed;top:64px;right:12px;left:12px;width:auto}}
