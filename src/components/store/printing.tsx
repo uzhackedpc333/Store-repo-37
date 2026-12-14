@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Printer } from 'lucide-react';
+import { Printer, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Modal, ProductThumb } from './common';
 import { money, dateTime } from '@/lib/store/domain';
@@ -292,4 +292,32 @@ export function LabelDialog({ products, settings, onClose }: { products: Product
   );
 }
 export function ReceiptContent({ sale, settings }: { sale: Sale; settings: Settings }) {return <div className="receipt-preview"><h3>{settings.name}</h3><p>{settings.address}</p><p>{settings.phone}</p><h3>{sale.receipt}</h3><p>{dateTime(sale.created_at)}</p><table><tbody>{sale.items.map((i,n)=><tr key={n}><td>{i.name}<br/>{i.quantity} × {money(i.price)}</td><td className="numeric">{money(i.quantity*i.price)}</td></tr>)}</tbody></table>{sale.discount>0&&<div className="receipt-payment"><span>Chegirma</span><span>{money(sale.discount)}</span></div>}<div className="receipt-total"><span>JAMI</span><span>{money(sale.total)} so‘m</span></div><div className="receipt-payment"><span>Naqd</span><span>{money(sale.cash)}</span></div><div className="receipt-payment"><span>Karta</span><span>{money(sale.card)}</span></div><div className="receipt-payment"><span>Qarz</span><span>{money(sale.debt)}</span></div><h3>Xaridingiz uchun rahmat!</h3></div>;}
-export function ReceiptDialog({ sale, settings, onClose }: { sale: Sale; settings: Settings; onClose: () => void }) {const [printing,setPrinting]=useState(false);const stage=useRef<HTMLDivElement>(null);useEffect(()=>{if(!printing)return;const t=setTimeout(()=>{if(stage.current)void printStaged(stage.current).finally(()=>setPrinting(false));},50);return()=>clearTimeout(t);},[printing]);return <Modal title="Sotuv cheki" open onClose={onClose}><ReceiptContent sale={sale} settings={settings}/><div className="form-actions"><Button variant="outline" onClick={onClose}>Yopish</Button><Button onClick={()=>setPrinting(true)}><Printer/>Chekni chop etish</Button></div>{printing&&createPortal(<div className="print-region print-staging" ref={stage}><ReceiptContent sale={sale} settings={settings}/></div>,document.body)}</Modal>;}
+
+/** Chekni oddiy matn (.txt) sifatida yuklab olish — terminal/arxiv uchun. */
+export function downloadReceipt(sale: Sale, settings: Settings) {
+  const lines = [
+    settings.name, settings.address, settings.phone, '',
+    `Chek: ${sale.receipt}`, `Sana: ${sale.created_at}`, '',
+    ...sale.items.map((i) => `${i.name} — ${i.quantity} ${i.unit} x ${money(i.price)} = ${money(i.quantity * i.price)}`),
+    '',
+    `JAMI: ${money(sale.total)} so'm`,
+    `Naqd: ${money(sale.cash)}`,
+    `Karta: ${money(sale.card)}`,
+    `Qarz: ${money(sale.debt)}`,
+    sale.discount > 0 ? `Chegirma: ${money(sale.discount)}` : '',
+    '',
+    'Xaridingiz uchun rahmat!',
+  ].filter(Boolean);
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `chek-${sale.receipt}.txt`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function ReceiptDialog({ sale, settings, onClose, autoPrint = false }: { sale: Sale; settings: Settings; onClose: () => void; autoPrint?: boolean }) {
+  const [printing, setPrinting] = useState(autoPrint);
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!printing) return; const t = setTimeout(() => { if (stage.current) void printStaged(stage.current).finally(() => setPrinting(false)); }, 50); return () => clearTimeout(t); }, [printing]);
+  return <Modal title="Sotuv cheki" open onClose={onClose}><ReceiptContent sale={sale} settings={settings}/><div className="form-actions"><Button variant="outline" onClick={onClose}>Yopish</Button><Button variant="outline" onClick={() => downloadReceipt(sale, settings)}><Download/>Yuklab olish</Button><Button onClick={() => setPrinting(true)} disabled={printing}><Printer/>Chekni chop etish</Button></div>{printing&&createPortal(<div className="print-region print-staging" ref={stage}><ReceiptContent sale={sale} settings={settings}/></div>,document.body)}</Modal>;
+}

@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { pendingSalesQuery, storeQuery, useCancelOrder, useConfirmSale } from '@/lib/store/queries';
 import { money, quantity, dateTime } from '@/lib/store/domain';
-import type { PendingOrder } from '@/lib/store/types';
+import type { PendingOrder, Sale } from '@/lib/store/types';
 import { Empty, Modal, PageHeading, SubmitButton, numberValue, textValue } from './common';
+import { ReceiptDialog } from './printing';
 import { toast } from 'sonner';
 
 export function WorkerOrdersPage() {
@@ -13,11 +14,13 @@ export function WorkerOrdersPage() {
   const { data: store } = useSuspenseQuery(storeQuery());
   const confirm = useConfirmSale();
   const cancel = useCancelOrder();
+  const client = useQueryClient();
 
   const [target, setTarget] = useState<PendingOrder | null>(null);
   const [mode, setMode] = useState('cash');
   const [cash, setCash] = useState(0);
   const [card, setCard] = useState(0);
+  const [receiptSale, setReceiptSale] = useState<Sale | null>(null);
 
   function openConfirm(o: PendingOrder) {
     setTarget(o); setMode('cash'); setCash(o.total); setCard(0);
@@ -37,17 +40,21 @@ export function WorkerOrdersPage() {
       toast.error('To‘lov summasi noto‘g‘ri'); return;
     }
     const f = new FormData(e.currentTarget);
-    const debt = target.total - cash - card;
     try {
-      await confirm.mutateAsync({
+      const result = await confirm.mutateAsync({
         order_id: target.id,
         cash, card,
         customer_name: textValue(f, 'customer_name') || (target.customer ?? null),
         customer_phone: textValue(f, 'customer_phone') || (target.phone ?? null),
         due_date: textValue(f, 'due_date') || null,
       });
-      void debt;
       setTarget(null);
+      // Shu qurilmadan chekni avtomatik chop etish oynasini ochamiz.
+      const refreshed = await client.fetchQuery({ ...storeQuery(), staleTime: 0 });
+      const savedId = result && typeof result === 'object' ? (result as { sale_id?: string }).sale_id : undefined;
+      const saved = (savedId && refreshed.sales.find((s) => s.id === savedId))
+        || refreshed.sales.find((s) => s.total === target.total && s.status === 'completed' && Math.abs(new Date(s.created_at).getTime() - Date.now()) < 60_000);
+      if (saved) setReceiptSale(saved);
     } catch {}
   }
 
@@ -142,6 +149,7 @@ export function WorkerOrdersPage() {
           </form>
         </Modal>
       )}
+      {receiptSale && <ReceiptDialog sale={receiptSale} settings={store.settings} autoPrint onClose={() => setReceiptSale(null)} />}
     </>
   );
 }
