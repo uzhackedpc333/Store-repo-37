@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AuditPage } from "@/components/store/activity";
+import { AuditPage } from "@/components/store/audit";
 import { Loading } from "@/components/store/common";
 import { pageHead } from "@/lib/store/domain";
 import { storeQuery } from "@/lib/store/queries";
