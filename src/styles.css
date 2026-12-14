@@ -571,3 +571,6 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .debt-amount{margin-left:auto}
   .debt-actions-min{width:100%;justify-content:flex-end}
 }
+
+/* Qarz daftari: to'liq kenglik (bo'sh joy yo'q) */
+.debts-min{max-width:none;width:100%}
