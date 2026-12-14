@@ -254,7 +254,12 @@ BEGIN
     SELECT o.id, o.receipt, o.total, o.cost, o.created_at, o.status,
            c.name AS customer, c.phone,
            ap.display_name AS worker_name,
-           coalesce((SELECT jsonb_agg(i ORDER BY i.name) FROM pending_items i WHERE i.order_id = o.id), '[]') AS items
+           coalesce((SELECT jsonb_agg(jsonb_build_object(
+             'product_id', i.product_id, 'name', i.name, 'unit', i.unit,
+             'quantity', i.quantity, 'price', i.price, 'cost', i.cost,
+             'image_path', p.image_path) ORDER BY i.name)
+             FROM pending_items i JOIN products p ON p.id = i.product_id
+             WHERE i.order_id = o.id), '[]') AS items
     FROM pending_orders o
     LEFT JOIN customers c ON c.id = o.customer_id
     LEFT JOIN profiles ap ON ap.id = o.worker_id

@@ -3,9 +3,9 @@ import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { pendingSalesQuery, storeQuery, useCancelOrder, useConfirmSale } from '@/lib/store/queries';
-import { money, quantity, dateTime } from '@/lib/store/domain';
+import { money, quantity, dateTimeFull, timeAgo } from '@/lib/store/domain';
 import type { PendingOrder, Sale } from '@/lib/store/types';
-import { Empty, Modal, PageHeading, SubmitButton, numberValue, textValue } from './common';
+import { Empty, Modal, PageHeading, ProductThumb, SubmitButton, textValue } from './common';
 import { ReceiptDialog } from './printing';
 import { toast } from 'sonner';
 
@@ -69,32 +69,41 @@ export function WorkerOrdersPage() {
       {orders.length ? (
         <div className="wo-list">
           {orders.map((o) => (
-            <article key={o.id} className="panel wo-card">
+            <article key={o.id} className="panel wo-card wo-card--new">
               <div className="wo-card-head">
-                <div>
-                  <strong className="mono">{o.receipt}</strong>
-                  <div className="muted text-xs mt-1">
-                    {o.customer || 'Ismsiz mijoz'}{o.phone ? ` · ${o.phone}` : ''} · {dateTime(o.created_at)}
+                <div className="wo-card-head-main">
+                  <div className="wo-card-badges">
+                    <span className="badge debt">Kutilmoqda</span>
+                    <span className="muted text-xs" title={dateTimeFull(o.created_at)}>🕐 {timeAgo(o.created_at)}</span>
                   </div>
-                </div>
-                <div className="wo-card-total">
-                  <span className="muted text-xs">Jami</span>
-                  <strong>{money(o.total)} so‘m</strong>
+                  <strong className="mono wo-receipt">{o.receipt}</strong>
+                  <div className="muted text-xs mt-1">
+                    {o.customer || 'Ismsiz mijoz'}{o.phone ? ` · ${o.phone}` : ''} · {dateTimeFull(o.created_at)}
+                  </div>
                 </div>
               </div>
 
               <div className="wo-card-items">
                 {o.items.map((i, idx) => (
-                  <div key={idx} className="wo-item">
-                    <span><strong>{i.name}</strong> <span className="muted">· {quantity(i.quantity)} {i.unit.toLowerCase()}</span></span>
-                    <span className="muted">{money(i.price)} × {quantity(i.quantity)} = <strong style={{ color: 'var(--foreground)' }}>{money(i.quantity * i.price)}</strong></span>
+                  <div key={idx} className="wo-item wo-item--rich">
+                    <ProductThumb path={i.image_path} />
+                    <span className="wo-item-main">
+                      <strong>{i.name}</strong>
+                      <small className="muted">{quantity(i.quantity)} {i.unit.toLowerCase()} × {money(i.price)} so‘m</small>
+                    </span>
+                    <strong className="wo-item-sum">{money(i.quantity * i.price)}</strong>
                   </div>
                 ))}
               </div>
 
-              <div className="wo-card-foot">
-                <span className="muted text-xs">Ishchi: {o.worker_name || '—'}</span>
-                <span className="badge debt">Kutilmoqda</span>
+              <div className="wo-card-meta">
+                <span className="muted text-xs">Ishchi: <strong style={{ color: 'var(--foreground)' }}>{o.worker_name || '—'}</strong></span>
+                <span className="muted text-xs">{o.items.length} ta mahsulot</span>
+              </div>
+
+              <div className="wo-card-total-row">
+                <span>Jami summa</span>
+                <strong>{money(o.total)} <small>so‘m</small></strong>
               </div>
 
               <div className="wo-card-actions">

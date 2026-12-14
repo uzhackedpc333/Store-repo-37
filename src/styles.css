@@ -372,3 +372,21 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .qty-pick-btn{width:56px;height:56px}
   .qty-pick-field input{height:56px;font-size:22px}
 }
+
+/* Yangi buyurtma kartasi: vaqt, rasm, jami summa ajratilgan */
+.wo-card--new{border-left:3px solid var(--warning)}
+.wo-card-head-main{display:grid;gap:4px;min-width:0}
+.wo-card-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wo-receipt{font-size:13px}
+.wo-item--rich{display:flex;align-items:center;gap:10px}
+.wo-item--rich .product-thumbnail{width:40px;height:40px}
+.wo-item-main{display:grid;gap:1px;flex:1;min-width:0}
+.wo-item-main strong{overflow-wrap:anywhere}
+.wo-item-main small{font-size:11px}
+.wo-item-sum{white-space:nowrap;font-size:13px}
+.wo-card-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.wo-card-total-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.wo-card-total-row span{color:var(--muted-foreground);font-size:12px}
+.wo-card-total-row strong{font-size:22px;font-weight:800}
+.wo-card-total-row small{font-size:12px;font-weight:600;color:var(--muted-foreground)}
+@media(max-width:720px){.wo-card-total-row strong{font-size:20px}}

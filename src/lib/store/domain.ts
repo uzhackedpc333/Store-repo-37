@@ -4,6 +4,22 @@ export const localDate = (date = new Date()) => new Intl.DateTimeFormat('en-CA',
 export const dateTime = (value: string) => new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 /** Chek uchun to'liq vaqt: sana + soat:daqiqa:soniya (Toshkent). */
 export const dateTimeFull = (value: string) => new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(value));
+/** Nisbiy vaqt: "hozirgina", "3 daqiqa oldin", "2 soat oldin", "kecha 14:20". */
+export function timeAgo(value: string, now = Date.now()): string {
+  const then = new Date(value).getTime();
+  if (Number.isNaN(then)) return '';
+  const diff = Math.max(0, now - then);
+  const sec = Math.floor(diff / 1000);
+  if (sec < 60) return 'hozirgina';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} daqiqa oldin`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr} soat oldin`;
+  const day = Math.floor(hr / 24);
+  if (day === 1) return `kecha ${new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value))}`;
+  if (day < 7) return `${day} kun oldin`;
+  return dateTime(value);
+}
 export const stockStatus = (stock: number, minimum: number) => stock === 0 ? 'out' : stock <= minimum ? 'low' : 'ok';
 export const statusText = { out: 'Tugagan', low: 'Kam qolgan', ok: 'Yetarli' };
 export function cartQuantity(current: number, delta: number, stock: number) { const next = Math.round((current + delta) * 1000) / 1000; if (next < 0 || next > stock) throw new Error('Omborda yetarli mahsulot yo‘q'); return next; }
