@@ -542,3 +542,32 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 .worker-add-top{width:100%;margin-bottom:18px}
 .worker-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .worker-section-head h2{font-size:16px;font-weight:650;margin:0}
+
+/* Qarz daftari: minimalizm */
+.debts-min{max-width:920px}
+.debts-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:18px}
+.debts-hero strong{font-size:30px;font-weight:800;display:block;line-height:1.1}
+.debts-hero strong small{font-size:13px;color:var(--muted-foreground);font-weight:600}
+.debts-hero-stats{display:grid;gap:2px;text-align:right;font-size:12px}
+.debts-list{display:grid;gap:8px}
+.debt-row{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.debt-avatar{width:42px;height:42px;border-radius:50%;background:color-mix(in oklch,var(--warning) 14%,transparent);color:var(--warning);display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto}
+.debt-avatar--sm{width:36px;height:36px;font-size:12px}
+.debt-main{display:grid;gap:3px;flex:1;min-width:0}
+.debt-line1{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.debt-customer{font-weight:650;font-size:13.5px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.debt-customer:hover{color:var(--primary);text-decoration:underline}
+.debt-items-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.debt-progress{height:5px;background:var(--secondary);border-radius:999px;overflow:hidden;margin:2px 0}
+.debt-progress i{display:block;height:100%;background:var(--primary);border-radius:999px;transition:width .3s}
+.debt-amount{display:grid;gap:2px;text-align:right;flex:0 0 auto}
+.debt-amount strong{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.debt-amount strong small{font-size:10px;color:var(--muted-foreground);font-weight:600}
+.debt-actions-min{display:flex;gap:4px;flex:0 0 auto}
+@media(max-width:720px){
+  .debts-hero{padding:16px}
+  .debts-hero strong{font-size:25px}
+  .debt-row{flex-wrap:wrap}
+  .debt-amount{margin-left:auto}
+  .debt-actions-min{width:100%;justify-content:flex-end}
+}

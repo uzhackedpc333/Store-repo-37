@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DebtsPage } from "@/components/store/sales";
+import { DebtsPage } from "@/components/store/debts-minimal";
 import { Loading } from "@/components/store/common";
 import { pageHead } from "@/lib/store/domain";
 import { storeQuery } from "@/lib/store/queries";
