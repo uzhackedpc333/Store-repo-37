@@ -401,3 +401,10 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 @media(max-width:720px){
   .chart-row--compact,.dashboard-bottom--compact{grid-template-columns:1fr}
 }
+
+/* Sidebar scroll: ikkala uslubda bir xil, silliq (momentum) */
+.sidebar nav{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sidebar nav .nav-label{position:sticky;top:0;background:var(--card);z-index:1;padding-top:6px;padding-bottom:6px}
+@media(max-width:720px){
+  .sidebar nav{scroll-behavior:smooth}
+}
