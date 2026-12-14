@@ -146,18 +146,16 @@ export function Dashboard() {
             </section>
           </div>
 
-          <div className="bottom-grid">
-            <section className="panel">
-              <div className="table-title"><h2>Zaxira ogohlantirishlari</h2><Link to="/warehouse">Barchasi <ArrowUpRight size={12} /></Link></div>
-              {low.length ? low.slice(0, 4).map((p) => (
-                <div className="list-item" key={p.id}>
-                  <ProductThumb path={p.image_path} />
-                  <div className="grow"><strong>{p.name}</strong><small>{quantity(p.stock)} / min. {quantity(p.min_stock)} {p.unit.toLowerCase()}</small></div>
-                  <StockBadge product={p} />
-                </div>
-              )) : <Empty title="Zaxira bo‘yicha ogohlantirish yo‘q" />}
-            </section>
-          </div>
+          <section className="panel stock-alerts-wide">
+            <div className="table-title"><h2>Zaxira ogohlantirishlari</h2><Link to="/warehouse">Barchasi <ArrowUpRight size={12} /></Link></div>
+            {low.length ? low.slice(0, 4).map((p) => (
+              <div className="list-item" key={p.id}>
+                <ProductThumb path={p.image_path} />
+                <div className="grow"><strong>{p.name}</strong><small>{quantity(p.stock)} / min. {quantity(p.min_stock)} {p.unit.toLowerCase()}</small></div>
+                <StockBadge product={p} />
+              </div>
+            )) : <Empty title="Zaxira bo‘yicha ogohlantirish yo‘q" />}
+          </section>
 
           <CompactReport />
         </>

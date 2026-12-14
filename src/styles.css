@@ -505,3 +505,6 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
   .compact-report-split{grid-template-columns:1fr}
   .pay-row{grid-template-columns:44px 1fr 76px 32px}
 }
+
+/* Ixcham: zaxira ogohlantirishlari to'liq kenglikda (o'nggacha cho'zilgan) */
+.stock-alerts-wide{margin-bottom:16px}
