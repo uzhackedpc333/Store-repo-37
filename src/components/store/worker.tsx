@@ -102,30 +102,45 @@ export function WorkerPage({ openSignal = 0 }: { openSignal?: number }) {
         <Button size="lg" className="worker-add-btn" onClick={() => { setOpen(true); resetForm(); }}><Plus size={24} />Yangi buyurtma</Button>
       </PageHeading>
 
-      <section className="panel">
-        <h2 style={{ marginBottom: 12 }}>Mening buyurtmalarim</h2>
-        {orders.length ? (
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead><tr><th>Chek</th><th>Mijoz</th><th>Mahsulotlar</th><th>Sana</th><th className="numeric">Jami</th><th>Holat</th></tr></thead>
-              <tbody>
-                {orders.map((o) => (
-                  <tr key={o.id}>
-                    <td className="mono">{o.receipt}</td>
-                    <td>{o.customer || <span className="muted">Ismsiz</span>}</td>
-                    <td className="debt-items">{o.items.map((i, idx) => <div key={idx}><strong>{i.name}</strong><span className="muted"> · {quantity(i.quantity)} {i.unit.toLowerCase()}</span></div>)}</td>
-                    <td className="muted">{dateTime(o.created_at)}</td>
-                    <td className="numeric">{money(o.total)} so‘m</td>
-                    <td>{o.status === 'pending'
-                      ? <span className="badge debt">Kutilmoqda</span>
-                      : <span className="badge">Sotildi</span>}</td>
-                  </tr>
+      <h2 className="worker-orders-title">Mening buyurtmalarim</h2>
+      {orders.length ? (
+        <div className="wo-list">
+          {orders.map((o) => (
+            <article key={o.id} className="panel wo-card">
+              <div className="wo-card-head">
+                <div>
+                  <strong className="mono">{o.receipt}</strong>
+                  <div className="muted text-xs mt-1">
+                    {o.customer || 'Ismsiz'} · {dateTime(o.created_at)}
+                  </div>
+                </div>
+                <div className="wo-card-total">
+                  <span className="muted text-xs">Jami</span>
+                  <strong>{money(o.total)} so‘m</strong>
+                </div>
+              </div>
+
+              <div className="wo-card-items">
+                {o.items.map((i, idx) => (
+                  <div key={idx} className="wo-item">
+                    <span><strong>{i.name}</strong> <span className="muted">· {quantity(i.quantity)} {i.unit.toLowerCase()}</span></span>
+                    <span className="muted">{money(i.quantity * i.price)} so‘m</span>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        ) : <Empty title="Hali buyurtma yo‘q" text="“+” tugmasini bosib birinchi buyurtmani yarating." />}
-      </section>
+              </div>
+
+              <div className="wo-card-foot">
+                <span className="muted text-xs">{o.items.length} ta mahsulot</span>
+                {o.status === 'pending'
+                  ? <span className="badge debt">Kutilmoqda</span>
+                  : <span className="badge">Sotildi</span>}
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <section className="panel"><Empty title="Hali buyurtma yo‘q" text="“+” tugmasini bosib birinchi buyurtmani yarating." /></section>
+      )}
 
       {open && (
         <Modal title="Yangi buyurtma" open onClose={() => { if (!prepare.isPending) setOpen(false); }} wide>
