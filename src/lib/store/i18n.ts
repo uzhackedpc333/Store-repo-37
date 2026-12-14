@@ -127,12 +127,36 @@ const textSource = new WeakMap<Text, { src: string; out: string }>();
 const attrSource = new WeakMap<Element, Map<string, { src: string; out: string }>>();
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
 
+// Dates are formatted with the Uzbek locale (14-dek), so the month abbreviation is rewritten here to
+// follow the chosen language instead of flashing Uzbek month names on Russian/English pages.
+const MONTHS_UZ = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
+const MONTHS: Record<'uz-cyrl' | 'ru' | 'en', string[]> = {
+  'uz-cyrl': ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+  ru: ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+const DATE_RE = /(\d{1,2})[- ](yan|fev|mar|apr|may|iyn|iyl|avg|sen|okt|noy|dek)\b/g;
+/** Swaps Uzbek month abbreviations for the target language, keeping the day and the rest of the text. */
+export function localizeMonths(text: string, lang: Language): string {
+  if (lang === 'uz') return text;
+  return text.replace(DATE_RE, (whole, day: string, mon: string) => {
+    const i = MONTHS_UZ.indexOf(mon);
+    const name = MONTHS[lang][i];
+    if (!name) return whole;
+    return `${day} ${name}`;
+  });
+}
+
 function translateString(current: string, rec: { src: string; out: string } | undefined, lang: Language): { src: string; out: string } | null {
-  const src = rec && current === rec.out ? rec.src : current;
+  const translated = rec !== undefined && current === rec.out;
+  const src = translated ? rec.src : current;
   const trimmed = src.trim();
   if (!trimmed || !/\p{L}/u.test(trimmed)) return null;
-  const tr = translateKnown(trimmed.replace(/\s+/g, ' '), lang);
-  if (tr === null) return null;
+  const norm = trimmed.replace(/\s+/g, ' ');
+  // Uzbek Latin is the source: put the original back when this node was translated earlier.
+  if (lang === 'uz') return rec && translated && rec.out !== rec.src ? { src, out: src } : null;
+  const tr = translateKnown(norm, lang) ?? localizeMonths(norm, lang);
+  if (tr === norm) return null;
   const lead = src.match(/^\s*/)?.[0] ?? '', tail = src.match(/\s*$/)?.[0] ?? '';
   return { src, out: lead + tr + tail };
 }

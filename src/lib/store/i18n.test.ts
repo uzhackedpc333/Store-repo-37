@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toCyrillic, translate } from './i18n';
+import { localizeMonths, toCyrillic, translate } from './i18n';
 import { clampFontScale } from './appearance';
 
 describe('i18n', () => {
@@ -9,6 +9,20 @@ describe('i18n', () => {
   it('translates to Russian and English', () => {
     expect(translate('Sozlamalar', 'ru')).toBe('Настройки');
     expect(translate('Sozlamalar', 'en')).toBe('Settings');
+  });
+  // Count labels keep the number in front, so only the trailing word changes — including Russian,
+  // whose slot used to hold the English word instead of a Cyrillic one.
+  it('translates finance count labels in both languages', () => {
+    expect(translate('ta operatsiya', 'ru')).toBe('операций');
+    expect(translate('ta operatsiya', 'en')).toBe('operations');
+    expect(translate('ta yozuv', 'en')).toBe('records');
+  });
+  it('localizes Uzbek month abbreviations from Intl dates', () => {
+    expect(localizeMonths('14-dek, 15:00', 'en')).toBe('14 Dec, 15:00');
+    expect(localizeMonths('14-dek, 15:00', 'ru')).toBe('14 дек., 15:00');
+    expect(localizeMonths('14-dek, 15:00', 'uz-cyrl')).toBe('14 дек, 15:00');
+    expect(localizeMonths('14-dek, 15:00', 'uz')).toBe('14-dek, 15:00');
+    expect(localizeMonths('14-dekabr', 'en')).toBe('14-dekabr');
   });
 });
 

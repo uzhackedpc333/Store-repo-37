@@ -2077,8 +2077,8 @@ export const UI_DICT: Record<string, [string, string]> = {
 "Stock, product receipts and warehouse movements."
 ],
 "birlik": [
-"unit",
-"birlik"
+"шт.",
+"pcs"
 ],
 "id, display_name, avatar_path, preferences": [
 "id, display_name, avatar_path, preferences",
@@ -2093,8 +2093,8 @@ export const UI_DICT: Record<string, [string, string]> = {
 "mm · Thermal label"
 ],
 "nafar": [
-"people",
-"nafar"
+"чел.",
+"people"
 ],
 "nav-item active": [
 "nav-item active",
@@ -2105,8 +2105,8 @@ export const UI_DICT: Record<string, [string, string]> = {
 "Added to cart"
 ],
 "sotilgan": [
-"sold",
-"sotilgan"
+"продано",
+"sold"
 ],
 "so‘m": [
 "UZS",
@@ -2117,60 +2117,60 @@ export const UI_DICT: Record<string, [string, string]> = {
 "so‘m /"
 ],
 "so‘m qoldiq": [
-"UZS remaining",
-"so‘m qoldiq"
+"остаток UZS",
+"UZS remaining"
 ],
 "so‘m ·": [
 "UZS ·",
 "so‘m ·"
 ],
 "ta": [
-"pieces",
-"ta"
+"шт.",
+"pcs"
 ],
 "ta kam qolgan,": [
-"left,",
-"ta kam qolgan,"
+"осталось мало,",
+"left,"
 ],
 "ta kategoriya": [
-"categories",
-"ta kategoriya"
+"категорий",
+"categories"
 ],
 "ta mahsulot": [
-"products",
-"ta mahsulot"
+"товаров",
+"products"
 ],
 "ta mahsulot tugagan.": [
-"products out of stock.",
-"ta mahsulot tugagan."
+"товаров закончилось.",
+"products are out of stock."
 ],
 "ta mahsulotga e’tibor kerak": [
-"products need attention",
-"ta mahsulotga e’tibor kerak"
+"товаров требуют внимания",
+"products need attention"
 ],
 "ta nusxa": [
-"copies",
-"ta nusxa"
+"копий",
+"copies"
 ],
 "ta operatsiya": [
-"operations",
-"ta operatsiya"
+"операций",
+"operations"
 ],
 "ta sotuv": [
-"sales",
-"ta sotuv"
+"продаж",
+"sales"
 ],
 "ta xabarnoma": [
-"notifications",
-"ta xabarnoma"
+"уведомлений",
+"notifications"
 ],
 "ta yorliqni chop etish": [
-"labels to print",
-"ta yorliqni chop etish"
+"этикеток для печати",
+"labels to print"
 ],
 "ta yozuv": [
-"records",
-"ta yozuv"
+"записей",
+"records"
 ],
 "· Asia/Tashkent": [
 "· Asia/Tashkent",
