@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Printer, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Modal, ProductThumb } from './common';
-import { money, dateTime, quantity } from '@/lib/store/domain';
+import { money, dateTimeFull, quantity } from '@/lib/store/domain';
 import { productLink } from '@/lib/store/passport';
 import type { Product, Sale, Settings } from '@/lib/store/types';
 
@@ -306,10 +306,12 @@ export function ReceiptContent({ sale, settings }: { sale: Sale; settings: Setti
 
       <div className="receipt-meta">
         <span>Chek <strong>{sale.receipt}</strong></span>
-        <span>{dateTime(sale.created_at)}</span>
+        <span>{dateTimeFull(sale.created_at)}</span>
       </div>
       {sale.customer && <div className="receipt-meta"><span>Mijoz</span><strong>{sale.customer}</strong></div>}
       <div className="receipt-meta"><span>To‘lov turi</span><strong>{payType}</strong></div>
+      <div className="receipt-meta"><span>Qatorlar</span><strong>{sale.items.length} ta</strong></div>
+      {sale.status === 'refunded' && <div className="receipt-meta"><span>Holat</span><strong>Qaytarilgan</strong></div>}
 
       <div className="receipt-divider" />
 

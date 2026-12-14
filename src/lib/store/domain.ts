@@ -2,6 +2,8 @@ export const money = (value: number) => new Intl.NumberFormat('uz-UZ', { maximum
 export const quantity = (value: number) => new Intl.NumberFormat('uz-UZ', { maximumFractionDigits: 3 }).format(Number(value) || 0);
 export const localDate = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 export const dateTime = (value: string) => new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
+/** Chek uchun to'liq vaqt: sana + soat:daqiqa:soniya (Toshkent). */
+export const dateTimeFull = (value: string) => new Intl.DateTimeFormat('uz-UZ', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(value));
 export const stockStatus = (stock: number, minimum: number) => stock === 0 ? 'out' : stock <= minimum ? 'low' : 'ok';
 export const statusText = { out: 'Tugagan', low: 'Kam qolgan', ok: 'Yetarli' };
 export function cartQuantity(current: number, delta: number, stock: number) { const next = Math.round((current + delta) * 1000) / 1000; if (next < 0 || next > stock) throw new Error('Omborda yetarli mahsulot yo‘q'); return next; }
