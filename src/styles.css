@@ -404,7 +404,8 @@ html.light{color-scheme:light;--background:oklch(.975 .003 260);--foreground:okl
 
 /* Sidebar scroll: ikkala uslubda bir xil, silliq (momentum) */
 .sidebar nav{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.sidebar nav .nav-label{position:sticky;top:0;background:var(--card);z-index:1;padding-top:6px;padding-bottom:6px}
+.sidebar nav .nav-label{position:sticky;top:0;background:color-mix(in oklch,var(--card) 88%,transparent);z-index:1;padding-top:6px;padding-bottom:6px;backdrop-filter:blur(8px)}
+html.style-compact .sidebar nav .nav-label{background:linear-gradient(180deg,color-mix(in oklch,var(--tn-card2) 92%,transparent),color-mix(in oklch,var(--tn-card2) 55%,transparent));backdrop-filter:blur(10px) saturate(1.25)}
 @media(max-width:720px){
   .sidebar nav{scroll-behavior:smooth}
 }
