@@ -2545,5 +2545,9 @@ export const UI_PATTERNS: Record<string, [string, string]> = {
 "Amal, foydalanuvchi yoki yozuv ID...": [
 "Действие, пользователь или ID записи...",
 "Action, user or record ID..."
-]
+],
+"O'chirish (doimiy)": [
+"Удалить (навсегда)",
+"Delete permanently"
+],
 };
