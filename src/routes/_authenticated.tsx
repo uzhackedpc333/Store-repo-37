@@ -228,7 +228,7 @@ function Layout() {
                 </>
               )}
             </div>
-            <div className="connection"><span className="status-dot" />Ulangan</div>
+            <div className="connection" title="Ulangan"><span className="status-dot" /></div>
           </div>
         </header>
         <Outlet />

@@ -12,3 +12,22 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /pos
+Disallow: /products
+Disallow: /warehouse
+Disallow: /sales
+Disallow: /debts
+Disallow: /finance
+Disallow: /reports
+Disallow: /suppliers
+Disallow: /workers
+Disallow: /worker-orders
+Disallow: /worker
+Disallow: /scanner
+Disallow: /notifications
+Disallow: /audit
+Disallow: /settings
+Disallow: /change-password
+
+Sitemap: https://store370.vercel.app/sitemap.xml
