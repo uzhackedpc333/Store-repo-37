@@ -3,9 +3,16 @@ import { applyAppearance, applyDashboardStyle, clampFontScale, DASHBOARD_STYLES,
 import { useT } from '@/lib/store/i18n';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Eye, EyeOff, X, TriangleAlert, Trash2 } from 'lucide-react';
+import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Eye, EyeOff, X, TriangleAlert, Trash2, LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ownerProfileQuery, storeQuery, useResetAll, useStoreAction, useUpdateOwnerProfile } from '@/lib/store/queries';
 import { changeOwnerPassword } from '@/lib/store/store.functions';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,6 +30,7 @@ export function SettingsPage({ email }: { email: string }) {
   const [showPw, setShowPw] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [resetWord, setResetWord] = useState('');
+  const [defaultPeriod, setDefaultPeriod] = useState(String(profile.preferences.default_period));
 
   const s = data.settings;
   const [theme, setTheme] = useState<ThemeMode>('dark');
@@ -76,14 +84,19 @@ export function SettingsPage({ email }: { email: string }) {
   async function submitProfile(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    await saveProfile.mutateAsync({
-      display_name: textValue(f, 'display_name'),
-      preferences: {
-        default_period: Number(f.get('default_period')) || 7,
-        compact_tables: f.get('compact_tables') === 'on',
-        sound_on_scan: f.get('sound_on_scan') === 'on',
-      },
-    });
+    try {
+      await saveProfile.mutateAsync({
+        display_name: textValue(f, 'display_name'),
+        preferences: {
+          default_period: Number(defaultPeriod) || 7,
+          compact_tables: f.get('compact_tables') === 'on',
+          sound_on_scan: f.get('sound_on_scan') === 'on',
+        },
+      });
+      toast.success('Profil saqlandi');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Profilni saqlab bo‘lmadi');
+    }
   }
 
   async function submitPassword(e: FormEvent<HTMLFormElement>) {
@@ -218,47 +231,65 @@ export function SettingsPage({ email }: { email: string }) {
             </div>
           </Modal>}
 
-          <section className="panel panel-body">
-            <div className="section-top">
-              <div>
-                <h2 className="flex items-center gap-2"><User size={16} /> Do‘kon egasi profili</h2>
-                <p className="muted text-xs mt-1">Ism, kirish emaili va ish tartibi sozlamalari</p>
+          <Card>
+            <CardHeader className="pb-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="grid gap-1.5">
+                  <CardTitle className="flex items-center gap-2 text-base"><User size={16} /> Do‘kon egasi profili</CardTitle>
+                  <CardDescription className="text-xs">Ism, kirish emaili va ish tartibi sozlamalari</CardDescription>
+                </div>
+                <Badge variant="secondary">SUPERADMIN</Badge>
               </div>
-              <span className="badge">SUPERADMIN</span>
-            </div>
-            <form onSubmit={submitProfile}>
-              <div className="form-grid">
-                <label className="full">Ism / ko‘rinadigan nom<input name="display_name" defaultValue={profile.display_name} minLength={2} maxLength={80} required /></label>
-                <label className="full">Kirish emaili<input value={email} disabled /></label>
-                <label className="full">Standart tahlil davri
-                  <select name="default_period" defaultValue={String(profile.preferences.default_period)}>
-                    <option value="7">Oxirgi 7 kun</option>
-                    <option value="30">Oxirgi 30 kun</option>
-                    <option value="90">Oxirgi 90 kun</option>
-                  </select>
-                </label>
-              </div>
-              <div className="grid gap-3 mt-1">
-                <label className="settings-toggle">
-                  <span>
-                    <strong>Skaner ovozli tasdig‘i</strong>
-                    <small>Mahsulot skanerlanganda ovoz chiqadi</small>
-                  </span>
-                  <input type="checkbox" name="sound_on_scan" defaultChecked={profile.preferences.sound_on_scan} />
-                </label>
-                <label className="settings-toggle">
-                  <span>
-                    <strong>Ixcham jadvallar</strong>
-                    <small>Ro‘yxatlarda kam joy egallaydi, ko‘proq qator sig‘adi</small>
-                  </span>
-                  <input type="checkbox" name="compact_tables" defaultChecked={profile.preferences.compact_tables} />
-                </label>
-              </div>
-              <div className="form-actions">
-                <SubmitButton pending={saveProfile.isPending} label="Profilni saqlash" />
-              </div>
-            </form>
-          </section>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={submitProfile} className="grid gap-5">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-2 sm:col-span-2">
+                    <Label htmlFor="profile-display-name" className="text-foreground">Ism / ko‘rinadigan nom</Label>
+                    <Input id="profile-display-name" name="display_name" defaultValue={profile.display_name} minLength={2} maxLength={80} required />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="profile-email" className="text-foreground">Kirish emaili</Label>
+                    <Input id="profile-email" value={email} disabled />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="profile-period" className="text-foreground">Standart tahlil davri</Label>
+                    <Select name="default_period" value={defaultPeriod} onValueChange={setDefaultPeriod}>
+                      <SelectTrigger id="profile-period" aria-label="Standart tahlil davri"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="7">Oxirgi 7 kun</SelectItem>
+                        <SelectItem value="30">Oxirgi 30 kun</SelectItem>
+                        <SelectItem value="90">Oxirgi 90 kun</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <Separator />
+                <div className="grid gap-3">
+                  <label htmlFor="profile-sound" className="flex items-center justify-between gap-4 rounded-lg border border-border bg-secondary/30 p-3 cursor-pointer">
+                    <span className="grid gap-1">
+                      <span className="text-sm font-semibold text-foreground">Skaner ovozli tasdig‘i</span>
+                      <span className="text-xs text-muted-foreground">Mahsulot skanerlanganda ovoz chiqadi</span>
+                    </span>
+                    <Switch id="profile-sound" name="sound_on_scan" defaultChecked={profile.preferences.sound_on_scan} />
+                  </label>
+                  <label htmlFor="profile-compact" className="flex items-center justify-between gap-4 rounded-lg border border-border bg-secondary/30 p-3 cursor-pointer">
+                    <span className="grid gap-1">
+                      <span className="text-sm font-semibold text-foreground">Ixcham jadvallar</span>
+                      <span className="text-xs text-muted-foreground">Ro‘yxatlarda kam joy egallaydi, ko‘proq qator sig‘adi</span>
+                    </span>
+                    <Switch id="profile-compact" name="compact_tables" defaultChecked={profile.preferences.compact_tables} />
+                  </label>
+                </div>
+                <div className="flex justify-end border-t border-border pt-4">
+                  <Button type="submit" disabled={saveProfile.isPending}>
+                    {saveProfile.isPending && <LoaderCircle className="spinner" />}
+                    Profilni saqlash
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
 
           <section className="panel panel-body">
             <div className="section-top">

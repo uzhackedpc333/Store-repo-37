@@ -2558,4 +2558,8 @@ export const UI_PATTERNS: Record<string, [string, string]> = {
 "Перейти на светлую тему",
 "Switch to light theme"
 ],
+"Profilni saqlab bo‘lmadi": [
+"Не удалось сохранить профиль",
+"Could not save profile"
+],
 };
