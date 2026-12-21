@@ -983,3 +983,12 @@ html.style-compact .theme-toggle:hover{border-color:var(--tn-blue);box-shadow:va
 /* Mavzu almashganda butun sahifada yumshoq o'tish */
 html.theme-anim,html.theme-anim *:not(.theme-icons):not(.theme-icon):not(.theme-toggle){transition:background-color .38s ease,color .38s ease,border-color .38s ease,box-shadow .38s ease,fill .38s ease,stroke .38s ease !important;transition-delay:0s !important}
 @media(max-width:720px){.theme-toggle{width:38px;height:38px}}
+
+/* Mobile: tayyor ilova hissi — safe-area, tez bosish, notch */
+html{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label{touch-action:manipulation}
+@media(max-width:720px){
+  .topbar{padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top))}
+  .workspace .page{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .sidebar{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
