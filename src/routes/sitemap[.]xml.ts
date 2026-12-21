@@ -52,13 +52,7 @@ export const Route = createFileRoute('/sitemap.xml')({
               },
             },
           });
-          const result = await client
-            .from('products')
-            .select('qr_id, sku, stock, updated_at')
-            .eq('archived', false)
-            .gt('stock', 0)
-            .order('created_at', { ascending: true })
-            .limit(1000);
+          const result = await client.rpc('sitemap_products');
           if (!result.error && Array.isArray(result.data)) rows = result.data as PassportRow[];
         } catch {
           rows = [];
