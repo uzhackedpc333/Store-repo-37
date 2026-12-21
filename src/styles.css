@@ -968,3 +968,18 @@ html.style-compact .compact-report-totals{border-top-color:var(--tn-border)}
   .prod-act svg{width:16px;height:16px}
   .product-cell-info strong{max-width:200px;white-space:normal}
 }
+
+/* Header mavzu (dark/light) almashtirish tugmasi */
+.theme-toggle{width:38px;height:38px;padding:0;border-radius:10px;display:grid;place-items:center;background:var(--card);border-color:var(--border);color:var(--foreground);transition:border-color .2s ease,box-shadow .2s ease,transform .15s ease}
+.theme-toggle:hover{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 12%,transparent)}
+.theme-toggle:active{transform:scale(.94)}
+.theme-icons{position:relative;width:17px;height:17px;display:block}
+.theme-icon{position:absolute;inset:0;width:17px;height:17px;opacity:0;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .3s ease}
+.theme-icon.sun{color:var(--warning);transform:rotate(120deg) scale(.3)}
+.theme-icon.moon{color:var(--info);transform:rotate(-120deg) scale(.3)}
+.theme-icon.on{opacity:1;transform:rotate(0deg) scale(1)}
+html.style-compact .theme-toggle{background:var(--tn-card);border-color:var(--tn-border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html.style-compact .theme-toggle:hover{border-color:var(--tn-blue);box-shadow:var(--tn-glow-blue)}
+/* Mavzu almashganda butun sahifada yumshoq o'tish */
+html.theme-anim,html.theme-anim *:not(.theme-icons):not(.theme-icon):not(.theme-toggle){transition:background-color .38s ease,color .38s ease,border-color .38s ease,box-shadow .38s ease,fill .38s ease,stroke .38s ease !important;transition-delay:0s !important}
+@media(max-width:720px){.theme-toggle{width:38px;height:38px}}

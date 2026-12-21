@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard, ShoppingCart, Receipt, HandCoins, Package, Warehouse, ScanLine,
-  Truck, Wallet, FileBarChart2, Bell, Shield, Settings, LogOut, Menu, Search, Store, ClipboardList, Users,
+  Truck, Wallet, FileBarChart2, Bell, Shield, Settings, LogOut, Menu, Search, Store, ClipboardList, Users, Sun, Moon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/store/brand";
@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { orderNotificationsQuery, ownerProfileQuery, pendingSalesQuery, storeQuery } from "@/lib/store/queries";
 import { money, quantity, dateTime } from "@/lib/store/domain";
 import { LANGUAGES, setLanguage, useLanguage, useT } from "@/lib/store/i18n";
-import { readDashboardStyle } from "@/lib/store/appearance";
+import { applyAppearance, readAppearance, readDashboardStyle } from "@/lib/store/appearance";
 
 const primaryNav = [
   { to: "/dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
@@ -75,6 +75,15 @@ function Layout() {
   const visibleSecondary = compact ? secondaryNav.filter((n) => n.to !== '/suppliers' && n.to !== '/notifications' && n.to !== '/reports') : secondaryNav;
   const [notifOpen, setNotifOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">(() => (typeof window === "undefined" ? "dark" : readAppearance().theme));
+  function toggleTheme() {
+    const next = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    applyAppearance(next, readAppearance().fontScale);
+    const root = document.documentElement;
+    root.classList.add("theme-anim");
+    window.setTimeout(() => root.classList.remove("theme-anim"), 420);
+  }
   const lang = useLanguage();
   const langShort: Record<string, string> = { uz: 'UZ', 'uz-cyrl': 'ЎЗ', ru: 'RU', en: 'EN' };
   const totalUnread = (store?.metrics.unread ?? 0) + unreadOrders;
@@ -228,6 +237,20 @@ function Layout() {
                 </>
               )}
             </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === "light" ? "Qorong‘i mavzuga o‘tish" : "Yorug‘ mavzuga o‘tish"}
+              title={theme === "light" ? "Qorong‘i mavzuga o‘tish" : "Yorug‘ mavzuga o‘tish"}
+              aria-pressed={theme === "light"}
+            >
+              <span className="theme-icons" aria-hidden="true">
+                <Sun className={`theme-icon sun${theme === "light" ? " on" : ""}`} />
+                <Moon className={`theme-icon moon${theme === "dark" ? " on" : ""}`} />
+              </span>
+            </Button>
             <div className="connection" title="Ulangan"><span className="status-dot" /></div>
           </div>
         </header>

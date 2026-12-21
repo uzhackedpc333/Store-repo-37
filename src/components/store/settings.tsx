@@ -3,7 +3,7 @@ import { applyAppearance, applyDashboardStyle, clampFontScale, DASHBOARD_STYLES,
 import { useT } from '@/lib/store/i18n';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Moon, Sun, Eye, EyeOff, X, TriangleAlert, Trash2 } from 'lucide-react';
+import { Store, User, LockKeyhole, Plus, Tag, Palette, RotateCcw, Eye, EyeOff, X, TriangleAlert, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ownerProfileQuery, storeQuery, useResetAll, useStoreAction, useUpdateOwnerProfile } from '@/lib/store/queries';
@@ -29,7 +29,7 @@ export function SettingsPage({ email }: { email: string }) {
   const [fontScale, setFontScale] = useState(DEFAULT_FONT_SCALE);
   const [dashStyle, setDashStyle] = useState<DashboardStyle>('full');
   useEffect(() => { const a = readAppearance(); setTheme(a.theme); setFontScale(a.fontScale); setDashStyle(readDashboardStyle()); }, []);
-  function updateAppearance(t: ThemeMode, f: number) { setTheme(t); setFontScale(f); applyAppearance(t, f); }
+  function updateAppearance(f: number) { const t = readAppearance().theme; setTheme(t); setFontScale(f); applyAppearance(t, f); }
   void 0;
   const tr = useT();
   // Font size is previewed live; it is saved only when the owner confirms it.
@@ -39,7 +39,7 @@ export function SettingsPage({ email }: { email: string }) {
   const shownScale = pendingScale ?? fontScale;
   function proposeScale(f: number) { const v = clampFontScale(f); setPendingScale(v); previewFontScale(v); setAsking(true); }
   function confirmScale(keep: boolean) {
-    if (keep && pendingScale !== null) updateAppearance(theme, pendingScale);
+    if (keep && pendingScale !== null) updateAppearance(pendingScale);
     else previewFontScale(fontScale);
     setPendingScale(null); setCustomText(''); setAsking(false);
   }
@@ -177,17 +177,10 @@ export function SettingsPage({ email }: { email: string }) {
             <div className="section-top">
               <div>
                 <h2 className="flex items-center gap-2"><Palette size={16} /> Ko‘rinish</h2>
-                <p className="muted text-xs mt-1">Mavzu, shrift va dizayn uslubi — faqat shu qurilmada saqlanadi</p>
+                <p className="muted text-xs mt-1">Shrift va dizayn uslubi — faqat shu qurilmada saqlanadi</p>
               </div>
             </div>
             <div className="grid gap-5">
-              <div className="grid gap-2">
-                <span className="muted text-xs">{tr('Mavzu')}</span>
-                <div className="appearance-options">
-                  <Button type="button" variant="outline" size="sm" className={theme === 'dark' ? 'selected' : ''} onClick={() => updateAppearance('dark', fontScale)}><Moon />{tr('Qorong‘i')}</Button>
-                  <Button type="button" variant="outline" size="sm" className={theme === 'light' ? 'selected' : ''} onClick={() => updateAppearance('light', fontScale)}><Sun />{tr('Yorug‘ (oq)')}</Button>
-                </div>
-              </div>
               <div className="grid gap-2">
                 <span className="muted text-xs">{tr('Dizayn uslubi')}</span>
                 <div className="appearance-options">
@@ -213,7 +206,7 @@ export function SettingsPage({ email }: { email: string }) {
                 </div>
               </div>
               <div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => { setPendingScale(null); setCustomText(''); updateAppearance('dark', DEFAULT_FONT_SCALE); }}><RotateCcw />{tr('Standartga qaytarish')}</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setPendingScale(null); setCustomText(''); updateAppearance(DEFAULT_FONT_SCALE); }}><RotateCcw />{tr('Standartga qaytarish')}</Button>
               </div>
             </div>
           </section>

@@ -2550,4 +2550,12 @@ export const UI_PATTERNS: Record<string, [string, string]> = {
 "Удалить (навсегда)",
 "Delete permanently"
 ],
+"Qorong‘i mavzuga o‘tish": [
+"Перейти на тёмную тему",
+"Switch to dark theme"
+],
+"Yorug‘ mavzuga o‘tish": [
+"Перейти на светлую тему",
+"Switch to light theme"
+],
 };
