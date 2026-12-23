@@ -992,3 +992,8 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   .workspace .page{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
   .sidebar{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
+
+/* Sidebar: menyu qatorlari qolgan bo'shliqni avtomatik to'ldiradi */
+.sidebar nav{display:flex;flex-direction:column}
+.sidebar nav>.nav-label,.sidebar nav>.nav-divider{flex:0 0 auto}
+.sidebar nav>.nav-item{flex:1 0 auto;max-height:54px}
